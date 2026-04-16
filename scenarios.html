@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SF Admin Cert — Use Case Scenarios</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── LAYOUT ────────────────────────────────────────── */
+.page-layout {
+  display: flex;
+  min-height: calc(100vh - 60px);
+}
+.sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding: 1.25rem 0;
+  background: var(--bg);
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.sidebar-section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .6rem; letter-spacing: .15em;
+  color: var(--text3); text-transform: uppercase;
+  padding: .6rem 1.25rem .3rem;
+}
+.sidebar-btn {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .5rem 1.25rem;
+  width: 100%; text-align: left;
+  background: none; border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .82rem; color: var(--text2);
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: all .15s;
+}
+.sidebar-btn:hover { color: var(--text); background: rgba(255,255,255,.03); }
+.sidebar-btn.active {
+  color: var(--cyan);
+  border-left-color: var(--cyan);
+  background: rgba(34,211,238,.05);
+}
+.sidebar-btn .l-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .6rem; color: var(--text3);
+  width: 18px; flex-shrink: 0;
+}
+.sidebar-btn .l-count {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .62rem; color: var(--text3);
+}
+
+/* ── MAIN ──────────────────────────────────────────── */
+.main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+.main-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 4rem;
+}
+
+/* ── LESSON HEADER ─────────────────────────────────── */
+.lesson-header {
+  margin-bottom: 2.5rem;
+}
+.lesson-header .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .68rem; letter-spacing: .15em;
+  color: var(--cyan); text-transform: uppercase;
+  margin-bottom: .6rem;
+}
+.lesson-header h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.9rem; font-weight: 800;
+  color: var(--text); letter-spacing: -.025em;
+  line-height: 1.1; margin-bottom: .85rem;
+}
+.lesson-header .intro {
+  font-size: .9rem; color: var(--text2);
+  line-height: 1.75; max-width: 680px;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.scenario-count-row {
+  display: flex; align-items: center; gap: .75rem;
+  margin-top: 1rem;
+  font-size: .78rem; color: var(--text3);
+}
+.scenario-count-row .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border2); }
+
+/* ── SCENARIO CARD LIST ────────────────────────────── */
+.scenario-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── COLLAPSED SCENARIO CARD ───────────────────────── */
+.scenario-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.scenario-card:hover { border-color: var(--border2); }
+.scenario-card.expanded { border-color: var(--cyan); }
+
+.card-trigger {
+  width: 100%; background: none; border: none;
+  display: flex; align-items: flex-start;
+  gap: 1rem; padding: 1.25rem 1.5rem;
+  cursor: pointer; text-align: left;
+  font-family: 'DM Sans', sans-serif;
+}
+.card-trigger:hover .trigger-title { color: var(--cyan); }
+
+.trigger-icon {
+  width: 38px; height: 38px; flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(59,130,246,.1);
+  border: 1px solid rgba(59,130,246,.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; color: var(--blue);
+  margin-top: .1rem;
+}
+.scenario-card.expanded .trigger-icon {
+  background: rgba(34,211,238,.12);
+  border-color: rgba(34,211,238,.25);
+  color: var(--cyan);
+}
+
+.trigger-body { flex: 1; min-width: 0; }
+.trigger-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .62rem; letter-spacing: .1em;
+  color: var(--text3); margin-bottom: .3rem;
+}
+.trigger-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  color: var(--text); line-height: 1.3;
+  margin-bottom: .4rem;
+  transition: color .2s;
+}
+.trigger-situation {
+  font-size: .82rem; color: var(--text2);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.scenario-card.expanded .trigger-situation {
+  display: block;
+}
+.trigger-tags {
+  display: flex; flex-wrap: wrap; gap: .35rem;
+  margin-top: .6rem;
+}
+
+.trigger-chevron {
+  color: var(--text3); flex-shrink: 0;
+  margin-top: .4rem; font-size: .85rem;
+  transition: transform .3s;
+}
+.scenario-card.expanded .trigger-chevron { transform: rotate(180deg); color: var(--cyan); }
+
+/* ── EXPANDED CONTENT ──────────────────────────────── */
+.scenario-body {
+  display: none;
+  border-top: 1px solid var(--border);
+}
+.scenario-card.expanded .scenario-body { display: block; }
+
+/* Use Case + Objective Block */
+.context-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 640px) { .context-section { grid-template-columns: 1fr; } }
+
+.ctx-block {
+  padding: 1.1rem 1.5rem;
+}
+.ctx-block + .ctx-block {
+  border-left: 1px solid var(--border);
+}
+.ctx-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .62rem; letter-spacing: .12em;
+  text-transform: uppercase; margin-bottom: .4rem;
+}
+.ctx-label.use-case { color: var(--orange); }
+.ctx-label.objective { color: var(--cyan); }
+.ctx-text {
+  font-size: .85rem; color: var(--text2);
+  line-height: 1.65;
+}
+
+/* Steps */
+.steps-section { padding: 1.5rem; }
+.steps-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .62rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 1.1rem;
+}
+
+.task-block {
+  margin-bottom: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.task-block:last-of-type { margin-bottom: 0; }
+
+.task-header {
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  padding: .65rem 1rem;
+  display: flex; align-items: center; gap: .6rem;
+  font-size: .82rem; font-weight: 600;
+  color: var(--text);
+}
+.task-num {
+  width: 22px; height: 22px; border-radius: 6px;
+  background: rgba(34,211,238,.1);
+  border: 1px solid rgba(34,211,238,.2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .65rem; color: var(--cyan);
+  flex-shrink: 0;
+}
+
+.task-steps { list-style: none; }
+.task-step {
+  display: flex; align-items: flex-start; gap: .75rem;
+  padding: .6rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,.03);
+  font-size: .85rem; color: var(--text2);
+  line-height: 1.55;
+}
+.task-step:last-child { border-bottom: none; }
+.step-bullet {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--border2); flex-shrink: 0;
+  margin-top: .5rem;
+}
+
+/* Click path detection inside steps */
+.inline-path {
+  display: inline-flex; align-items: center; gap: .2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .78em; color: #a8efff;
+  background: #0a0f1a;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .1em .45em;
+}
+.inline-path .arr { color: var(--text3); margin: 0 .05rem; }
+
+/* Tip Block */
+.tip-section { padding: 0 1.5rem 1.5rem; }
+.tip {
+  display: flex; gap: .75rem;
+  padding: .85rem 1rem;
+  border-radius: 6px;
+  font-size: .85rem;
+}
+.tip-exam  { background: rgba(245,158,11,.07); border: 1px solid rgba(245,158,11,.18); }
+.tip-practice { background: rgba(16,185,129,.07); border: 1px solid rgba(16,185,129,.18); }
+.tip-warn  { background: rgba(239,68,68,.07); border: 1px solid rgba(239,68,68,.18); }
+.tip-icon { font-size: .95rem; flex-shrink: 0; margin-top: .05rem; }
+.tip-exam .tip-icon::before  { content: '⚡'; }
+.tip-practice .tip-icon::before { content: '✅'; }
+.tip-warn .tip-icon::before  { content: '⚠️'; }
+.tip strong { font-weight: 600; color: var(--text); margin-right: .25rem; }
+
+/* ── LESSON NAV FOOTER ─────────────────────────────── */
+.lesson-nav {
+  display: flex; gap: .75rem; flex-wrap: wrap;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ── MOBILE ────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main-inner { padding: 1.5rem 1.25rem 3rem; }
+  .context-section { grid-template-columns: 1fr; }
+  .ctx-block + .ctx-block { border-left: none; border-top: 1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="brand" href="index.html">SF<span>Admin</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Platform Guide
+    </a></li>
+    <li><a href="scenarios.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Scenarios &amp; Guides
+    </a></li>
+    <li><a href="quiz.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Quiz
+      <span class="nav-badge">46Q</span>
+    </a></li>
+  </ul>
+</nav>
+
+<div class="page-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <div class="main-inner" id="mainContent"></div>
+  </main>
+</div>
+
+<script src="scenarios_data.js"></script>
+<script>
+let activeLesson = 1;
+
+// Read URL param on load
+const urlParam = new URLSearchParams(window.location.search).get('lesson');
+if (urlParam && SCENARIOS[parseInt(urlParam)]) activeLesson = parseInt(urlParam);
+
+/* ── SIDEBAR ─────────────────────────────────────── */
+function buildSidebar() {
+  const sb = document.getElementById('sidebar');
+  const keys = Object.keys(SCENARIOS).sort((a,b) => +a - +b);
+
+  sb.innerHTML = `<div class="sidebar-section-label">Lessons</div>` +
+    keys.map(num => {
+      const L = SCENARIOS[num];
+      const count = L.scenarios.length;
+      const active = parseInt(num) === activeLesson ? ' active' : '';
+      return `
+        <button class="sidebar-btn${active}" onclick="setLesson(${num})">
+          <span class="l-num">${String(num).padStart(2,'0')}</span>
+          <span style="flex:1">${L.name}</span>
+          <span class="l-count">${count}</span>
+        </button>`;
+    }).join('');
+}
+
+/* ── LESSON RENDER ───────────────────────────────── */
+function setLesson(num) {
+  activeLesson = parseInt(num);
+  buildSidebar();
+  renderLesson();
+  document.querySelector('.main').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderLesson() {
+  const L = SCENARIOS[activeLesson];
+  const keys = Object.keys(SCENARIOS).sort((a,b) => +a - +b).map(Number);
+  const idx = keys.indexOf(activeLesson);
+  const prevL = keys[idx - 1];
+  const nextL = keys[idx + 1];
+
+  const mc = document.getElementById('mainContent');
+  mc.innerHTML = `
+    <div class="lesson-header">
+      <div class="eyebrow">Lesson ${String(activeLesson).padStart(2,'0')} · Use Case Scenarios</div>
+      <h1>${esc(L.name)}</h1>
+      <p class="intro">${esc(L.intro)}</p>
+      <div class="scenario-count-row">
+        <span>${L.scenarios.length} scenario${L.scenarios.length !== 1 ? 's' : ''}</span>
+        <span class="dot"></span>
+        <span>Click any card to expand the full walkthrough</span>
+        <span class="dot"></span>
+        <a href="index.html" onclick="event.preventDefault(); sessionStorage.setItem('openLesson','${activeLesson}'); window.location='index.html';" style="color:var(--cyan);text-decoration:none;font-size:.78rem;">Review Lesson ${activeLesson} concepts →</a>
+      </div>
+    </div>
+
+    <div class="scenario-list">
+      ${L.scenarios.map((s, i) => renderScenarioCard(s, i)).join('')}
+    </div>
+
+    <div class="lesson-nav">
+      ${prevL ? `<button class="btn btn-outline" onclick="setLesson(${prevL})">← L${String(prevL).padStart(2,'0')}: ${esc(SCENARIOS[prevL].name)}</button>` : ''}
+      ${nextL ? `<button class="btn btn-primary" onclick="setLesson(${nextL})">L${String(nextL).padStart(2,'0')}: ${esc(SCENARIOS[nextL].name)} →</button>` : ''}
+    </div>
+  `;
+}
+
+/* ── SCENARIO CARD ───────────────────────────────── */
+function renderScenarioCard(s, i) {
+  const tagHtml = (s.tags || []).map(t => `<span class="tag tag-blue">${esc(t)}</span>`).join('');
+
+  const tipTypes = { exam: 'tip-exam', practice: 'tip-practice', warn: 'tip-warn' };
+  const tipLabels = { exam: 'Exam Tip', practice: 'Best Practice', warn: 'Watch Out' };
+  const tipClass = s.tip ? (tipTypes[s.tip.type] || 'tip-practice') : '';
+  const tipLabel = s.tip ? (tipLabels[s.tip.type] || '') : '';
+
+  const stepsHtml = (s.steps || []).map((step, si) => `
+    <div class="task-block">
+      <div class="task-header">
+        <span class="task-num">${si + 1}</span>
+        ${esc(step.task)}
+      </div>
+      <ul class="task-steps">
+        ${(step.items || []).map(item => `
+          <li class="task-step">
+            <span class="step-bullet"></span>
+            <span>${renderStepText(item)}</span>
+          </li>
+        `).join('')}
+      </ul>
+    </div>
+  `).join('');
+
+  const tipHtml = s.tip ? `
+    <div class="tip-section">
+      <div class="tip ${tipClass}">
+        <span class="tip-icon"></span>
+        <div><strong>${tipLabel}:</strong> ${esc(s.tip.text)}</div>
+      </div>
+    </div>` : '';
+
+  return `
+    <div class="scenario-card" id="card-${s.id}">
+      <button class="card-trigger" onclick="toggleCard('${s.id}')">
+        <div class="trigger-icon">◈</div>
+        <div class="trigger-body">
+          <div class="trigger-id">SCENARIO ${s.id}</div>
+          <div class="trigger-title">${esc(s.title)}</div>
+          <div class="trigger-situation">${esc(s.situation)}</div>
+          <div class="trigger-tags">${tagHtml}</div>
+        </div>
+        <span class="trigger-chevron">▼</span>
+      </button>
+
+      <div class="scenario-body">
+        <div class="context-section">
+          <div class="ctx-block">
+            <div class="ctx-label use-case">Use Case</div>
+            <p class="ctx-text">${esc(s.situation)}</p>
+          </div>
+          <div class="ctx-block">
+            <div class="ctx-label objective">Objective</div>
+            <p class="ctx-text">${esc(s.objective)}</p>
+          </div>
+        </div>
+
+        <div class="steps-section">
+          <div class="steps-label">Step-by-Step Walkthrough</div>
+          ${stepsHtml}
+        </div>
+
+        ${tipHtml}
+      </div>
+    </div>
+  `;
+}
+
+/* ── TOGGLE CARD ─────────────────────────────────── */
+function toggleCard(id) {
+  const card = document.getElementById('card-' + id);
+  if (!card) return;
+  card.classList.toggle('expanded');
+}
+
+/* ── CLICK PATH FORMATTER ────────────────────────── */
+function renderStepText(text) {
+  // Detect "Setup → X → Y" patterns and render as inline path pills
+  const pathPattern = /((?:Setup|App Launcher|Production|Sandbox)(?:\s*[→→]\s*[^.]+){1,8})/g;
+  const escaped = esc(text);
+  return escaped.replace(pathPattern, match => {
+    const parts = match.split(/\s*[→→]\s*/);
+    return `<span class="inline-path">${parts.map((p, i) =>
+      i < parts.length - 1
+        ? `${p.trim()}<span class="arr"> → </span>`
+        : p.trim()
+    ).join('')}</span>`;
+  });
+}
+
+/* ── UTIL ────────────────────────────────────────── */
+function esc(str) {
+  return (str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* ── INIT ────────────────────────────────────────── */
+buildSidebar();
+renderLesson();
+</script>
+</body>
+</html>

@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SF Admin Cert — Quiz</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── MODE HEADER ─────────────────────────────────────────────── */
+.mode-hero {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 2rem 2rem 0;
+}
+.mode-hero-inner { max-width: 960px; margin: 0 auto; }
+.mode-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .62rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--text3); margin-bottom: .5rem;
+}
+.mode-title { font-family: 'Syne', sans-serif; font-size: 1.55rem; font-weight: 800; color: var(--text); margin-bottom: .3rem; }
+.mode-sub   { font-size: .875rem; color: var(--text2); margin-bottom: 1.5rem; }
+.mode-tabs  { display: flex; gap: 0; border-bottom: 1px solid var(--border); }
+.mode-tab {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .85rem 1.5rem; background: none; border: none;
+  font-family: 'DM Sans', sans-serif; font-size: .875rem; font-weight: 600;
+  color: var(--text3); cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: all .15s;
+}
+.mode-tab:hover { color: var(--text); }
+.mode-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+.mode-tab svg { width: 15px; height: 15px; flex-shrink: 0; }
+.mode-tab .tab-pill {
+  font-family: 'JetBrains Mono', monospace; font-size: .6rem;
+  background: rgba(34,211,238,.1); border: 1px solid rgba(34,211,238,.2);
+  color: var(--cyan); border-radius: 10px; padding: .05rem .42rem;
+}
+
+/* ── SHARED ──────────────────────────────────────────────────── */
+.view-wrap { max-width: 960px; margin: 0 auto; padding: 2rem 2rem 5rem; }
+.hidden { display: none !important; }
+
+/* ── STUDY MODE ──────────────────────────────────────────────── */
+.study-layout { display: flex; gap: 1.5rem; align-items: flex-start; }
+.study-sidebar {
+  width: 190px; flex-shrink: 0;
+  position: sticky; top: 130px;
+}
+.sidebar-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .6rem; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--text3); margin-bottom: .6rem;
+}
+.tf-btn {
+  display: flex; justify-content: space-between; align-items: center;
+  width: 100%; padding: .38rem .55rem; border-radius: 5px;
+  background: none; border: none; font-family: 'DM Sans', sans-serif;
+  font-size: .78rem; color: var(--text2); cursor: pointer; text-align: left;
+  transition: all .15s; margin-bottom: 1px;
+}
+.tf-btn:hover { background: rgba(255,255,255,.04); color: var(--text); }
+.tf-btn.active { background: rgba(34,211,238,.08); color: var(--cyan); }
+.tf-btn .tfc { font-family: 'JetBrains Mono', monospace; font-size: .6rem; color: var(--text3); }
+.tf-btn.active .tfc { color: var(--cyan); }
+
+.study-prog-bar {
+  display: flex; align-items: center; gap: .75rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 7px; padding: .55rem 1rem; margin-bottom: 1.2rem;
+}
+.spb-track { flex: 1; height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.spb-fill  { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--blue2), var(--green)); transition: width .3s; }
+.spb-lbl   { font-family: 'JetBrains Mono', monospace; font-size: .7rem; color: var(--text3); white-space: nowrap; }
+.spb-lbl span { color: var(--green); }
+.reset-sm  {
+  background: none; border: 1px solid var(--border); color: var(--text3);
+  padding: .22rem .6rem; border-radius: 4px; font-size: .7rem;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .15s;
+}
+.reset-sm:hover { border-color: var(--red); color: var(--red); }
+
+.sq-list { display: flex; flex-direction: column; gap: .85rem; }
+
+/* Study question card */
+.sq-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; transition: border-color .2s;
+}
+.sq-card.ok  { border-color: rgba(16,185,129,.4); }
+.sq-card.bad { border-color: rgba(239,68,68,.35); }
+.sq-head { padding: 1rem 1.25rem .7rem; }
+.sq-meta { display: flex; align-items: center; gap: .5rem; margin-bottom: .55rem; }
+.sq-lbadge {
+  font-family: 'JetBrains Mono', monospace; font-size: .6rem; letter-spacing: .07em;
+  color: var(--cyan); background: rgba(34,211,238,.08); border: 1px solid rgba(34,211,238,.15);
+  border-radius: 4px; padding: .08rem .38rem;
+}
+.sq-num { font-family: 'JetBrains Mono', monospace; font-size: .6rem; color: var(--text3); }
+.multi-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: .58rem;
+  background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.25);
+  color: #f59e0b; border-radius: 4px; padding: .08rem .36rem;
+}
+.sq-q { font-size: .9rem; color: var(--text); line-height: 1.6; }
+.sq-opts { padding: 0 1.25rem .35rem; display: flex; flex-direction: column; gap: .3rem; }
+.sq-opt {
+  display: flex; align-items: flex-start; gap: .6rem;
+  padding: .5rem .7rem; border: 1.5px solid var(--border); border-radius: 7px;
+  cursor: pointer; font-size: .84rem; color: var(--text2); line-height: 1.5;
+  background: none; text-align: left; width: 100%;
+  font-family: 'DM Sans', sans-serif; transition: all .15s;
+}
+.sq-opt:hover:not(.locked) { border-color: var(--blue); color: var(--text); background: rgba(59,130,246,.04); }
+.sq-opt.sel     { border-color: var(--blue); background: rgba(59,130,246,.06); color: var(--text); }
+.sq-opt.correct { border-color: var(--green) !important; background: rgba(16,185,129,.07) !important; color: var(--green) !important; }
+.sq-opt.wrong   { border-color: var(--red)   !important; background: rgba(239,68,68,.06)  !important; color: var(--red)   !important; }
+.sq-opt.locked  { cursor: default; }
+.ol {
+  width: 21px; height: 21px; flex-shrink: 0; border-radius: 5px;
+  border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace; font-size: .63rem; font-weight: 600; color: var(--text3);
+  transition: all .15s; margin-top: .1rem;
+}
+.sq-opt.sel .ol     { border-color: var(--blue);  color: var(--blue);  background: rgba(59,130,246,.1); }
+.sq-opt.correct .ol { border-color: var(--green); color: var(--green); background: rgba(16,185,129,.12); }
+.sq-opt.wrong .ol   { border-color: var(--red);   color: var(--red);   background: rgba(239,68,68,.1); }
+.sq-actions { padding: .5rem 1.25rem .85rem; }
+.check-btn {
+  padding: .38rem .95rem; border-radius: 6px; font-size: .8rem; font-weight: 600;
+  font-family: 'DM Sans', sans-serif; background: var(--blue2); color: #fff;
+  border: none; cursor: pointer; transition: opacity .15s;
+}
+.check-btn:disabled { opacity: .3; cursor: default; }
+.check-btn:not(:disabled):hover { opacity: .85; }
+.sq-exp {
+  display: none; margin: 0 1.25rem .9rem; padding: .7rem .95rem;
+  border-radius: 7px; font-size: .83rem; line-height: 1.65; color: var(--text2);
+}
+.sq-exp.show { display: block; }
+.sq-exp.ok  { background: rgba(16,185,129,.06); border: 1px solid rgba(16,185,129,.2); }
+.sq-exp.bad { background: rgba(239,68,68,.05);  border: 1px solid rgba(239,68,68,.15); }
+.sq-exp .ev { font-weight: 700; margin-bottom: .3rem; font-size: .8rem; }
+.sq-exp.ok .ev  { color: var(--green); }
+.sq-exp.bad .ev { color: var(--red); }
+
+/* ── EXAM MODE SETUP ─────────────────────────────────────────── */
+#examView { display: none; }
+.exam-setup {
+  max-width: 620px; margin: 0 auto; padding: 3rem 1.5rem;
+  text-align: center;
+}
+.exam-setup h2 { font-family: 'Syne', sans-serif; font-size: 1.55rem; font-weight: 800; color: var(--text); margin-bottom: .4rem; }
+.exam-setup .esub { font-size: .88rem; color: var(--text2); margin-bottom: 2rem; }
+.cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; text-align: left; }
+.cfg-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 1.1rem; cursor: pointer; transition: all .2s;
+}
+.cfg-card:hover, .cfg-card.sel { border-color: var(--cyan); background: rgba(34,211,238,.04); }
+.cfg-icon { font-size: 1.35rem; margin-bottom: .45rem; }
+.cfg-title { font-weight: 700; font-size: .875rem; color: var(--text); margin-bottom: .2rem; }
+.cfg-desc  { font-size: .78rem; color: var(--text3); line-height: 1.5; }
+.topic-sel-label {
+  text-align: left; font-weight: 600; font-size: .83rem; color: var(--text2);
+  margin-bottom: .55rem; display: flex; align-items: center; gap: .6rem;
+}
+.topic-sel-label button {
+  background: none; border: none; font-size: .75rem; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: color .15s;
+}
+.topic-sel-label button:first-of-type { color: var(--cyan); }
+.topic-sel-label button:last-of-type  { color: var(--text3); }
+.chip-wrap { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 2rem; text-align: left; }
+.chip {
+  padding: .27rem .7rem; border-radius: 20px; font-size: .78rem; font-weight: 600;
+  border: 1.5px solid var(--border2); color: var(--text2); background: transparent;
+  cursor: pointer; transition: all .15s; font-family: 'DM Sans', sans-serif;
+}
+.chip:hover { border-color: var(--cyan); color: var(--cyan); }
+.chip.on { background: var(--cyan); color: #000; border-color: var(--cyan); }
+.start-btn {
+  padding: .85rem 2.4rem; border-radius: 8px; font-size: .975rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--blue2), var(--cyan)); color: #000;
+  border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity .15s;
+}
+.start-btn:hover { opacity: .88; }
+
+/* ── EXAM ACTIVE ─────────────────────────────────────────────── */
+.exam-active { display: none; }
+.exam-hud {
+  display: flex; align-items: center; gap: 1.25rem;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: .7rem 2rem; position: sticky; top: 60px; z-index: 30;
+}
+.hud-prog { flex: 1; display: flex; align-items: center; gap: .75rem; }
+.hud-track { flex: 1; height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.hud-fill  { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--blue2), var(--cyan)); transition: width .3s; }
+.hud-qn    { font-family: 'JetBrains Mono', monospace; font-size: .7rem; color: var(--text3); white-space: nowrap; }
+.hud-qn span { color: var(--cyan); }
+.hud-live  { font-family: 'JetBrains Mono', monospace; font-size: .7rem; color: var(--text3); white-space: nowrap; }
+.hud-live .hc { color: var(--green); }
+.hud-live .hw { color: var(--red); }
+.hud-timer {
+  font-family: 'JetBrains Mono', monospace; font-size: .875rem; font-weight: 600;
+  color: var(--text); padding: .28rem .72rem; background: var(--bg3);
+  border: 1px solid var(--border); border-radius: 6px; white-space: nowrap;
+  min-width: 68px; text-align: center;
+}
+.hud-timer.warn   { color: #f59e0b; border-color: rgba(245,158,11,.3); }
+.hud-timer.danger { color: var(--red); border-color: rgba(239,68,68,.3); }
+
+.exam-q-wrap { max-width: 660px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+.eq-meta {
+  display: flex; align-items: center; gap: .55rem;
+  font-family: 'JetBrains Mono', monospace; font-size: .62rem;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--text3);
+  margin-bottom: .8rem;
+}
+.eq-topic {
+  background: rgba(34,211,238,.08); border: 1px solid rgba(34,211,238,.15);
+  color: var(--cyan); border-radius: 4px; font-size: .6rem; padding: .08rem .38rem; letter-spacing: .06em;
+}
+.eq-multi {
+  background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.25);
+  color: #f59e0b; border-radius: 4px; font-size: .6rem; padding: .08rem .36rem;
+}
+.eq-q { font-size: 1.05rem; color: var(--text); line-height: 1.65; font-weight: 400; margin-bottom: 1.65rem; }
+.eq-opts { display: flex; flex-direction: column; gap: .6rem; }
+.eq-opt {
+  display: flex; align-items: flex-start; gap: .85rem;
+  padding: .78rem 1.05rem; border: 1.5px solid var(--border); border-radius: 9px;
+  cursor: pointer; font-size: .875rem; color: var(--text2); line-height: 1.55;
+  background: none; text-align: left; width: 100%;
+  font-family: 'DM Sans', sans-serif; transition: all .15s;
+}
+.eq-opt:hover:not(.locked) { border-color: var(--blue); background: rgba(59,130,246,.04); color: var(--text); }
+.eq-opt.sel     { border-color: var(--blue); background: rgba(59,130,246,.06); color: var(--text); }
+.eq-opt.correct { border-color: var(--green) !important; background: rgba(16,185,129,.07) !important; color: var(--green) !important; }
+.eq-opt.wrong   { border-color: var(--red)   !important; background: rgba(239,68,68,.06)  !important; color: var(--red)   !important; }
+.eq-opt.locked  { cursor: default; }
+.eol {
+  width: 27px; height: 27px; flex-shrink: 0; border-radius: 7px;
+  border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace; font-size: .7rem; font-weight: 700; color: var(--text3);
+  transition: all .15s; margin-top: .05rem;
+}
+.eq-opt.sel .eol     { border-color: var(--blue);  color: var(--blue);  background: rgba(59,130,246,.12); }
+.eq-opt.correct .eol { border-color: var(--green); color: var(--green); background: rgba(16,185,129,.12); }
+.eq-opt.wrong .eol   { border-color: var(--red);   color: var(--red);   background: rgba(239,68,68,.1); }
+.eq-feedback {
+  display: none; margin-top: 1.4rem; padding: .95rem 1.15rem;
+  border-radius: 8px; font-size: .85rem; line-height: 1.65;
+}
+.eq-feedback.show { display: block; }
+.eq-feedback.ok  { background: rgba(16,185,129,.06); border: 1px solid rgba(16,185,129,.2); color: var(--text2); }
+.eq-feedback.bad { background: rgba(239,68,68,.05);  border: 1px solid rgba(239,68,68,.15); color: var(--text2); }
+.eq-feedback .fv { font-weight: 700; margin-bottom: .38rem; font-size: .82rem; }
+.eq-feedback.ok .fv  { color: var(--green); }
+.eq-feedback.bad .fv { color: var(--red); }
+.exam-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 1.75rem; }
+.skip-btn { background: none; border: none; font-size: .78rem; color: var(--text3); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: color .15s; }
+.skip-btn:hover { color: var(--text); }
+.enav-btn {
+  padding: .6rem 1.45rem; border-radius: 7px; font-size: .875rem; font-weight: 600;
+  font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all .15s;
+  border: 1.5px solid var(--border); color: var(--text2); background: none;
+}
+.enav-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.enav-btn.primary { background: var(--blue2); border-color: var(--blue2); color: #fff; }
+.enav-btn.primary:hover { opacity: .88; }
+.enav-btn:disabled { opacity: .28; cursor: default; }
+
+/* ── RESULTS ─────────────────────────────────────────────────── */
+.results-screen { display: none; max-width: 660px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+.res-header { text-align: center; margin-bottom: 2.25rem; }
+.score-ring {
+  width: 106px; height: 106px; margin: 0 auto 1.1rem; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 4px solid var(--border2);
+}
+.score-ring.pass { border-color: var(--green); background: rgba(16,185,129,.06); }
+.score-ring.fail { border-color: var(--red);   background: rgba(239,68,68,.04); }
+.sr-pct { font-family: 'Syne', sans-serif; font-size: 1.85rem; font-weight: 800; line-height: 1; }
+.pass .sr-pct { color: var(--green); }
+.fail .sr-pct { color: var(--red); }
+.sr-lbl { font-size: .7rem; color: var(--text3); margin-top: .18rem; }
+.res-title { font-family: 'Syne', sans-serif; font-size: 1.35rem; font-weight: 800; color: var(--text); margin-bottom: .3rem; }
+.res-meta  { font-size: .83rem; color: var(--text3); }
+.res-meta span { color: var(--text2); }
+.res-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: .7rem; margin-bottom: 1.75rem; }
+.rg { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: .85rem; text-align: center; }
+.rg-val { font-family: 'JetBrains Mono', monospace; font-size: 1.35rem; font-weight: 600; margin-bottom: .18rem; }
+.rg-val.c { color: var(--green); }
+.rg-val.w { color: var(--red); }
+.rg-val.s { color: var(--text3); }
+.rg-lbl { font-size: .7rem; color: var(--text3); }
+.breakdown h3 { font-family: 'Syne', sans-serif; font-size: .975rem; font-weight: 700; color: var(--text); margin-bottom: .75rem; }
+.bd-row { display: flex; align-items: center; gap: .7rem; padding: .55rem 0; border-bottom: 1px solid var(--border); font-size: .83rem; }
+.bd-row:last-child { border-bottom: none; }
+.bd-topic { flex: 1; color: var(--text2); }
+.bd-bar-wrap { width: 110px; height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.bd-bar { height: 100%; border-radius: 3px; }
+.bd-score { font-family: 'JetBrains Mono', monospace; font-size: .7rem; width: 46px; text-align: right; }
+.bd-link {
+  font-size: .72rem; color: var(--cyan); text-decoration: none;
+  border: 1px solid rgba(34,211,238,.2); border-radius: 4px; padding: .08rem .38rem; white-space: nowrap;
+}
+.bd-link:hover { background: rgba(34,211,238,.07); }
+.res-actions { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; margin-top: 2rem; }
+
+@media (max-width: 680px) {
+  .study-layout { flex-direction: column; }
+  .study-sidebar { width: 100%; position: static; }
+  .cfg-grid { grid-template-columns: 1fr; }
+  .res-grid { grid-template-columns: 1fr 1fr; }
+  .view-wrap { padding: 1.5rem 1.25rem 4rem; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="brand" href="index.html">SF<span>Admin</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Platform Guide
+    </a></li>
+    <li><a href="scenarios.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Scenarios &amp; Guides
+    </a></li>
+    <li><a href="quiz.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Quiz <span class="nav-badge">137Q</span>
+    </a></li>
+  </ul>
+</nav>
+
+<!-- Mode Header -->
+<div class="mode-hero">
+  <div class="mode-hero-inner">
+    <div class="mode-eyebrow">Salesforce Certified Administrator · Practice Quiz</div>
+    <div class="mode-title">137 Questions · 17 Topic Areas · Exam draws 65 randomly</div>
+    <div class="mode-sub">Study Mode lets you check answers as you go. Exam Mode simulates real test conditions with a timer and final score.</div>
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tabStudy" onclick="switchMode('study')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+        Study Mode <span class="tab-pill">Self-paced</span>
+      </button>
+      <button class="mode-tab" id="tabExam" onclick="switchMode('exam')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Exam Mode <span class="tab-pill">Timed</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ STUDY MODE ═══════════ -->
+<div id="studyView">
+  <div class="view-wrap">
+    <div class="study-layout">
+      <aside class="study-sidebar">
+        <div class="sidebar-title">Filter by Topic</div>
+        <div id="topicFilters"></div>
+      </aside>
+      <div style="flex:1;min-width:0">
+        <div class="study-prog-bar">
+          <div class="spb-track"><div class="spb-fill" id="spbFill" style="width:0%"></div></div>
+          <div class="spb-lbl"><span id="spbDone">0</span> / <span id="spbTotal">86</span> answered</div>
+          <button class="reset-sm" onclick="resetStudy()">Reset</button>
+        </div>
+        <div class="sq-list" id="sqList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ EXAM MODE ═══════════ -->
+<div id="examView">
+
+  <!-- Setup -->
+  <div class="exam-setup" id="examSetup">
+    <h2>Configure Your Exam</h2>
+    <p class="esub">Choose your conditions and topics. Salesforce draws <strong style="color:var(--cyan)">65 questions randomly</strong> from your selected pool — matching the real exam format. Your score and weak areas are shown at the end.</p>
+
+    <div class="cfg-grid">
+      <div class="cfg-card sel" id="cfgTimed" onclick="setCfg('timed')">
+        <div class="cfg-icon">⏱</div>
+        <div class="cfg-title">Timed</div>
+        <div class="cfg-desc">105 minutes — matches the real exam. Timer counts down in the corner.</div>
+      </div>
+      <div class="cfg-card" id="cfgUntimed" onclick="setCfg('untimed')">
+        <div class="cfg-icon">🕊</div>
+        <div class="cfg-title">Untimed</div>
+        <div class="cfg-desc">No pressure. Focus on explanations and learning as you go.</div>
+      </div>
+    </div>
+
+    <div class="topic-sel-label">
+      Topics to include &nbsp;
+      <button onclick="toggleAll(true)">Select All</button>
+      <button onclick="toggleAll(false)">Clear</button>
+    </div>
+    <div class="chip-wrap" id="topicChips"></div>
+
+    <button class="start-btn" onclick="startExam()">Start Exam →</button>
+  </div>
+
+  <!-- Active exam -->
+  <div class="exam-active" id="examActive">
+    <div class="exam-hud">
+      <div class="hud-prog">
+        <div class="hud-track"><div class="hud-fill" id="hudFill" style="width:0%"></div></div>
+        <div class="hud-qn">Q <span id="hudCur">1</span> of <span id="hudTot">86</span></div>
+      </div>
+      <div class="hud-live"><span class="hc" id="hudC">0</span> ✓ &nbsp; <span class="hw" id="hudW">0</span> ✗</div>
+      <div class="hud-timer hidden" id="hudTimer">1:45:00</div>
+    </div>
+    <div class="exam-q-wrap">
+      <div class="eq-meta" id="eqMeta">Question 1</div>
+      <div class="eq-q"   id="eqQ"></div>
+      <div class="eq-opts" id="eqOpts"></div>
+      <div class="eq-feedback" id="eqFb">
+        <div class="fv" id="eqFbVerdict"></div>
+        <div id="eqFbWhy"></div>
+      </div>
+      <div class="exam-nav">
+        <button class="skip-btn" id="skipBtn" onclick="skipQ()">Skip →</button>
+        <div style="display:flex;gap:.6rem">
+          <button class="enav-btn" id="submitBtn" onclick="submitAnswer()" disabled>Submit Answer</button>
+          <button class="enav-btn primary hidden" id="nextBtn" onclick="nextQ()">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-screen" id="resultsScreen">
+    <div class="res-header">
+      <div class="score-ring" id="scoreRing">
+        <div class="sr-pct" id="rPct">—</div>
+        <div class="sr-lbl">Score</div>
+      </div>
+      <div class="res-title" id="rTitle">Results</div>
+      <div class="res-meta"  id="rMeta"></div>
+    </div>
+    <div class="res-grid">
+      <div class="rg"><div class="rg-val c" id="rC">0</div><div class="rg-lbl">Correct</div></div>
+      <div class="rg"><div class="rg-val w" id="rW">0</div><div class="rg-lbl">Incorrect</div></div>
+      <div class="rg"><div class="rg-val s" id="rS">0</div><div class="rg-lbl">Skipped</div></div>
+    </div>
+    <div class="breakdown">
+      <h3>Performance by Topic</h3>
+      <div id="bdRows"></div>
+    </div>
+    <div class="res-actions">
+      <button class="btn btn-outline" onclick="retake()">Retake Exam</button>
+      <button class="btn btn-primary" onclick="switchMode('study')">Review in Study Mode</button>
+    </div>
+  </div>
+
+</div><!-- /examView -->
+
+<script>
+/* ─── DATA ─────────────────────────────────────────────────── */
+const QUIZ=[
+  {l:1,t:"Salesforce Fundamentals",q:"Which statement best describes Salesforce multi-tenancy?",o:["A. Each customer runs on separate dedicated servers","B. Salesforce code is open source","C. Multiple customers share the same infrastructure while data stays isolated","D. Admins must manage their own servers"],a:"C",w:"Multi-tenancy means multiple orgs share the same Salesforce infrastructure and code base, but each org's data is completely isolated and invisible to others."},
+  {l:1,t:"Salesforce Fundamentals",q:"An admin wants to see how objects relate to each other visually. Where do they go?",o:["A. Reports tab","B. Schema Builder in Object Manager","C. App Launcher","D. Setup Audit Trail"],a:"B",w:"Schema Builder (Setup → Object Manager → Schema Builder) provides a visual diagram of all objects and their relationships."},
+  {l:1,t:"Salesforce Fundamentals",q:"Which sandbox type creates a complete copy of production including all data?",o:["A. Developer","B. Developer Pro","C. Partial Copy","D. Full"],a:"D",w:"A Full sandbox is a complete copy of production — metadata AND data. Used for final UAT before go-live."},
+  {l:1,t:"Salesforce Fundamentals",q:"Which standard object stores details about an individual person associated with a company?",o:["A. Lead","B. Account","C. Contact","D. User"],a:"C",w:"Contact stores individual people. Account stores the company. Lead is an unqualified prospect not yet linked to an Account or Contact."},
+  {l:2,t:"User Setup",q:"Where does a new user's default language, locale, and time zone come from when first created?",o:["A. The user's browser settings","B. The admin's personal settings","C. Company Information defaults","D. The user's profile"],a:"C",w:"New user locale settings are initially inherited from the org's Company Information defaults. They can be overridden at the user level afterward."},
+  {l:2,t:"User Setup",q:"An admin wants to ensure historical opportunity amounts don't change when exchange rates fluctuate. What should they enable?",o:["A. Static Exchange Rates","B. Multiple Currencies only","C. Advanced Currency Management","D. Corporate Currency Lock"],a:"C",w:"Advanced Currency Management (ACM) locks the exchange rate on Opportunities to the rate in effect at the Close Date, preventing retroactive changes."},
+  {l:2,t:"User Setup",q:"An employee leaves the company. What happens to their Salesforce account?",o:["A. It is automatically deleted after 30 days","B. The admin can deactivate it, but it cannot be permanently deleted","C. It must be deleted within 24 hours of termination","D. The account can be reassigned to a new employee"],a:"B",w:"Salesforce users can be deactivated but never permanently deleted. Their records, ownership, and history remain in the system."},
+  {l:2,t:"User Setup",q:"Enabling a Custom Fiscal Year is described as irreversible. What does this mean?",o:["A. The fiscal year cannot be changed after the first quarter","B. You cannot switch back to a standard fiscal year once custom is enabled","C. Custom fiscal years cannot be edited after creation","D. Reports no longer show fiscal year data"],a:"B",w:"Once a Custom Fiscal Year is enabled, you CANNOT revert to a standard fiscal year. This is a permanent, irreversible change — plan accordingly."},
+  {l:3,t:"Feature & Object Access",q:"Which of the following best describes the relationship between Profiles and Permission Sets?",o:["A. Profiles grant baseline access; Permission Sets add more — but can never remove","B. Permission Sets replace profiles entirely","C. Profiles can grant more access than Permission Sets","D. Users can have multiple profiles"],a:"A",w:"Profiles set the baseline. Permission Sets are strictly additive — they can only grant more access, never remove what the profile already gives."},
+  {l:3,t:"Feature & Object Access",q:"Where is the ONLY place a Muting Permission Set can be used?",o:["A. Inside a Profile","B. Directly assigned to a user","C. Inside a Permission Set Group","D. Applied to an individual field"],a:"C",w:"Muting Permission Sets can ONLY be used inside Permission Set Groups. They are the only mechanism to remove a permission granted by another permission set in the group."},
+  {l:3,t:"Feature & Object Access",q:"A field is on an Account page layout, but some users still can't see it. What is the most likely cause?",o:["A. The page layout hasn't been saved","B. The field is hidden via Field-Level Security on those users' profiles","C. The field was created after the page layout was published","D. The field type doesn't support page layout visibility"],a:"B",w:"FLS always wins over page layout. If FLS is set to Hidden on a profile, users with that profile cannot see the field even if it's on the page layout."},
+  {l:3,t:"Feature & Object Access",q:"An admin wants to give a group of users temporary access to a custom app without changing their profiles. What is best?",o:["A. Create a new profile for them","B. Edit the existing profile","C. Assign a Permission Set that grants app visibility","D. Add them to a public group"],a:"C",w:"Permission Sets are the right tool for targeted, additive access — especially temporary or role-specific access without profile changes."},
+  {l:4,t:"Record Access",q:"Which OWD setting ensures reps can ONLY see their own Opportunity records?",o:["A. Public Read Only","B. Public Read/Write","C. Controlled by Parent","D. Private"],a:"D",w:"Private OWD means users can only see/edit records they own. This is the most restrictive setting and the correct starting point for sensitive data."},
+  {l:4,t:"Record Access",q:"What does the Role Hierarchy actually control in Salesforce?",o:["A. Management authority","B. Record visibility — users in higher roles see records owned by users below them","C. Which profiles users inherit from","D. Which apps users can access"],a:"B",w:"The Role Hierarchy controls record VISIBILITY. A user in a higher role can see records owned by anyone below them in the hierarchy."},
+  {l:4,t:"Record Access",q:"Which of the following CANNOT be a target of a Sharing Rule?",o:["A. A Role","B. A Public Group","C. A Profile","D. A User"],a:"C",w:"Sharing Rules cannot share with Profiles. They can share with Roles, Public Groups, Territories, or specific Users."},
+  {l:4,t:"Record Access",q:"What happens to all records owned by a Queue?",o:["A. Only the queue owner can access them","B. All queue members get Full Access to those records","C. Records in queues are read-only for all users","D. Queues can only hold Case records"],a:"B",w:"All members of a Queue get Full Access to records assigned to that queue. This is why queues work well for shared workloads."},
+  {l:5,t:"Customize Fields & Objects",q:"An admin needs a field that automatically calculates a value based on other fields. Which field type should they use?",o:["A. Roll-Up Summary","B. Formula","C. Text","D. Auto-Number"],a:"B",w:"Formula fields calculate a read-only value automatically from other fields, including cross-object references via dot notation."},
+  {l:5,t:"Customize Fields & Objects",q:"Which field type is required to enable a Roll-Up Summary field on a parent object?",o:["A. Lookup relationship","B. Master-Detail relationship","C. External ID field","D. Hierarchy field"],a:"B",w:"Roll-Up Summary fields can only exist on the master side of a Master-Detail relationship. They cannot be used with Lookup relationships."},
+  {l:5,t:"Customize Fields & Objects",q:"A Checkbox field needs to be required on a custom object. How should this be configured?",o:["A. Set it as required in the field definition","B. Add a validation rule to enforce it","C. Make it required on the page layout","D. Checkbox fields cannot be required in any way"],a:"D",w:"Checkbox fields CANNOT be marked required because they always have a value (true or false). A validation rule could enforce a specific state if needed."},
+  {l:5,t:"Customize Fields & Objects",q:"An admin deletes a custom field by mistake. How long do they have to recover it?",o:["A. 30 days","B. 15 days","C. 7 days","D. The field is permanently deleted immediately"],a:"B",w:"Deleted fields and their data are retained in a soft-deleted state for 15 days. After 15 days, they are permanently and irreversibly deleted."},
+  {l:6,t:"Customize the UI",q:"An admin builds a customized Home page in Lightning App Builder. Users still see the old page. What step was forgotten?",o:["A. Add at least one component to the page","B. Activate the page and assign it","C. Publish the page to the AppExchange","D. Refresh the org cache"],a:"B",w:"After building a Lightning page, you MUST click Activate to make it live. During activation you can set it as the org default or assign to specific apps and profiles."},
+  {l:6,t:"Customize the UI",q:"A field is marked required on a page layout but NOT in the field definition. What does this mean?",o:["A. The field is required everywhere, including the API","B. The field is only required in the UI; the API and automation can bypass it","C. The requirement only applies to system administrators","D. The field cannot be saved without a value anywhere in the system"],a:"B",w:"Page layout required = soft/UI only. Field definition required = hard, applies everywhere. Automation and the API bypass page layout requirements."},
+  {l:6,t:"Customize the UI",q:"Which objects require a Business Process to be created before you can make a Record Type?",o:["A. Account, Contact, Lead","B. Opportunity, Lead, Case","C. Contact, Case, Campaign","D. Account, Opportunity, Campaign"],a:"B",w:"Opportunity (Sales Process), Lead (Lead Process), and Case (Support Process) all require a Business Process first. Account does NOT."},
+  {l:6,t:"Customize the UI",q:"Which tool is used to place individual fields anywhere on a record page with conditional visibility?",o:["A. Page Layout Editor","B. App Manager","C. Schema Builder","D. Dynamic Forms in Lightning App Builder"],a:"D",w:"Dynamic Forms lets admins break free of section-based page layouts, placing individual fields anywhere on a Lightning record page with visibility rules."},
+  {l:7,t:"Data Management",q:"An admin needs to import 75,000 Lead records. Which tool should they use?",o:["A. Data Import Wizard — it handles up to 100,000 records","B. Data Loader — it handles up to 5,000,000 records","C. Both tools can handle this","D. Neither tool can handle this volume"],a:"B",w:"Data Import Wizard is capped at 50,000 records. For 75,000 records, Data Loader (which handles up to 5 million) is the correct choice."},
+  {l:7,t:"Data Management",q:"A CSV file has external IDs but NOT Salesforce Record IDs. Which Data Loader operation is best for updating existing records?",o:["A. Insert","B. Update","C. Upsert","D. Hard Delete"],a:"C",w:"Upsert matches records using an External ID field — insert if no match found, update if a match exists. Perfect when you have external IDs but not Salesforce record IDs."},
+  {l:7,t:"Data Management",q:"An admin accidentally deletes 500 account records. They are not in the Recycle Bin. What most likely happened?",o:["A. Less than 15 days ago they were deleted","B. More than 15 days ago they were deleted","C. They were Hard Deleted via Data Loader","D. B or C"],a:"D",w:"Records disappear from Recycle Bin either after 15 days (auto permanent deletion) OR if they were Hard Deleted via Data Loader, which bypasses the recycle bin."},
+  {l:7,t:"Data Management",q:"Before running a large data import, what should an admin do first?",o:["A. Notify all users to log off","B. Disable all profiles except System Admin","C. Clean and deduplicate source data, import a small test batch, and consider deactivating workflows","D. Delete all existing records first to prevent conflicts"],a:"C",w:"Best practices: clean data before import, test with a small sample, and temporarily deactivate automation that could fire unexpectedly on imported records."},
+  {l:8,t:"Automation",q:"A validation rule should fire when an Opportunity's Close Date is in the past. What should the formula return to BLOCK the save?",o:["A. FALSE","B. NULL","C. TRUE","D. 0"],a:"C",w:"Validation rules block the save when the formula evaluates to TRUE. Return FALSE to allow the save. This is counterintuitive but critical to remember."},
+  {l:8,t:"Automation",q:"An org has 3 Lead Assignment Rules set up. How many can be active at the same time?",o:["A. All 3","B. Only 1","C. 2","D. As many as have criteria defined"],a:"B",w:"Only ONE assignment rule can be active at a time per object. Each rule can have multiple entries, but you can only activate one rule at a time."},
+  {l:8,t:"Automation",q:"A web form stops accepting lead submissions mid-day. What is the most likely cause?",o:["A. The web form HTML has an error","B. The Web-to-Lead 500 submissions per 24-hour limit was reached","C. The Lead assignment rule is inactive","D. The Salesforce org is in maintenance mode"],a:"B",w:"Web-to-Lead has a hard limit of 500 submissions per 24-hour rolling window. After that, submissions are queued or dropped until the window resets."},
+  {l:8,t:"Automation",q:"In which order does Salesforce process automation on a record save?",o:["A. Validation Rules → Before-Save Flow → Assignment Rules → After-Save Flow","B. Before-Save Flow → Validation Rules → Record Saves → Assignment Rules → After-Save Flow","C. After-Save Flow → Before-Save Flow → Validation Rules","D. Assignment Rules → Validation Rules → Flows"],a:"A",w:"Correct order: System Validation → Before-Save Flow → Custom Validation Rules → Record Saves → Assignment Rules → Workflow → After-Save Flows → Commit."},
+  {l:9,t:"Flow",q:"An admin wants to update a Case field as efficiently as possible when created. Which flow config is best?",o:["A. After-Save Record-Triggered Flow","B. Schedule-Triggered Flow","C. Before-Save Record-Triggered Flow (Fast Field Update)","D. Screen Flow"],a:"C",w:"Before-Save flows run before the record writes to the database and can update fields on the triggering record only — fastest and most efficient."},
+  {l:9,t:"Flow",q:"A flow has been saved 52 times. What happens when the admin tries to save version 53?",o:["A. Salesforce automatically deletes the oldest version","B. The save fails because the 50-version limit has been exceeded","C. The admin must deactivate old versions first before saving","D. Older inactive versions are archived automatically"],a:"D",w:"Salesforce allows up to 50 saved versions of a flow. When this limit is reached, older inactive versions must be manually deleted before saving new versions."},
+  {l:9,t:"Flow",q:"A Before-Save flow and an After-Save flow both run on the same Opportunity. In what order do they execute?",o:["A. After-Save runs first, then Before-Save","B. Before-Save runs first, then After-Save (after the record saves)","C. They run simultaneously in parallel","D. The order depends on which was created first"],a:"B",w:"Before-Save flows always run before the record writes to the database. After-Save flows run after the record is saved. This is part of the Order of Execution."},
+  {l:9,t:"Flow",q:"A Screen Flow has been built and tested. How does an admin make it accessible to users on a record page?",o:["A. Publish it to the AppExchange","B. Add it to the profile's custom apps list","C. Activate the flow, open Lightning App Builder for the record page, add the Flow component, select the flow, save and activate the page","D. Email the flow URL to users"],a:"C",w:"To surface a Screen Flow on a record page: activate the flow, then use Lightning App Builder to add the Flow component and configure it."},
+  {l:10,t:"Build & Deploy",q:"After creating a custom object, what MUST the admin also do before users can work with it?",o:["A. Publish it to AppExchange","B. Add permissions to profiles, create page layouts, add the object to apps, and set OWDs","C. Write Apex triggers for the object","D. Migrate data from an external system first"],a:"B",w:"Creating the object is just step one. Admins must also configure: profile permissions, page layouts, app navigation tabs, and sharing/OWD settings."},
+  {l:10,t:"Build & Deploy",q:"An admin uploaded an Outbound Change Set to Production and notices a mistake. What should they do?",o:["A. Edit the component directly in the uploaded change set","B. The uploaded change set is locked — create a new change set with the fix","C. Roll back the change set to the previous version","D. Use Setup Audit Trail to undo the change"],a:"B",w:"Once a change set is uploaded, it is locked and cannot be modified. The admin must create a new change set with the corrected component and upload again."},
+  {l:10,t:"Build & Deploy",q:"An admin wants to remove a custom field from Production that was deployed via Change Set. What is the correct approach?",o:["A. Create a new Change Set that deletes the field","B. Manually delete the field directly in Production Setup","C. Restore an older version of the Change Set","D. Change Sets can delete fields — include a 'delete' component"],a:"B",w:"Change Sets CANNOT delete metadata. To remove a field from Production, the admin must manually delete it directly in the Production org's Setup."},
+  {l:10,t:"Build & Deploy",q:"An admin wants to track who changed what in Setup over the past 6 months. Where do they look?",o:["A. Field History Tracking","B. Debug Logs","C. Setup Audit Trail","D. System Overview"],a:"C",w:"Setup Audit Trail (Setup → Security → View Setup Audit Trail) tracks major metadata changes — who changed what, when, and from which IP address."},
+  {l:11,t:"Reports & Dashboards",q:"A manager wants a report showing revenue grouped by region AND by quarter side-by-side. Which report format supports this?",o:["A. Tabular","B. Summary","C. Matrix","D. Joined"],a:"C",w:"Matrix reports support grouping by BOTH rows and columns (up to 2 row groups + 2 column groups). Perfect for side-by-side comparisons across two dimensions."},
+  {l:11,t:"Reports & Dashboards",q:"An admin tries to add a report as a dashboard component, but the option is unavailable. Which format is most likely being used?",o:["A. Summary","B. Tabular","C. Matrix","D. Joined"],a:"B",w:"Tabular reports CANNOT be used as dashboard source reports (except as a Lightning Table widget). Use Summary or Matrix formats for dashboard components."},
+  {l:11,t:"Reports & Dashboards",q:"A dashboard is set to run as a specific user (the Running User). What does this affect?",o:["A. Who can share the dashboard","B. The DATA all viewers see on the dashboard","C. The visual theme of the dashboard","D. The schedule for the dashboard refresh"],a:"B",w:"The Running User determines what DATA appears on the dashboard for all viewers. When viewers drill down into the source report, they see only what THEY have access to."},
+  {l:11,t:"Reports & Dashboards",q:"A Joined Report cannot be used as a dashboard source. What is missing?",o:["A. The report needs at least 3 blocks","B. Joined reports cannot be used for dashboards under any circumstances","C. The report needs a chart added to it","D. The report must be in a public folder"],a:"C",w:"Joined Reports CAN be used as dashboard source reports, but ONLY if a chart has been added to the report first. Without a chart, the option is unavailable."},
+  {l:13,t:"Security & Access",q:"An admin wants to enforce password expiration every 90 days org-wide. Where is this configured?",o:["A. Each user's profile","B. Setup → Security → Password Policies","C. Setup → Company Information","D. Each user's record"],a:"B",w:"Org-wide password policies — including expiration intervals, complexity requirements, and lockout settings — are configured in Setup → Security → Password Policies."},
+  {l:13,t:"Security & Access",q:"A company wants users logging in from the office network to skip email verification. What setting enables this?",o:["A. Single Sign-On","B. Trusted IP Ranges in Network Access","C. Login Hours on the Profile","D. Identity Verification in Session Settings"],a:"B",w:"Trusted IP Ranges (Setup → Security → Network Access) define networks from which users can log in without email or phone verification."},
+  {l:13,t:"Security & Access",q:"Which of the following can be a member of a Public Group? (Choose two)",o:["A. Roles","B. Profiles","C. Individual users","D. Picklist values"],a:"AC",w:"Public Groups can include Roles, Role and Subordinates, other Public Groups, and individual Users. Profiles cannot be added as members."},
+  {l:13,t:"Security & Access",q:"A sales rep wants to give a colleague one-time access to a single Account record they own. OWD is Private. What is best?",o:["A. Change the OWD to Public Read-Only temporarily","B. Create a Sharing Rule for that record","C. Use Manual Sharing on the specific record","D. Add the colleague to the rep's profile"],a:"C",w:"Manual Sharing allows a record owner (or admin) to grant access to a specific record to a specific user, group, or role — without changing org-wide settings."},
+  {l:13,t:"Security & Access",q:"How do Restriction Rules differ from Sharing Rules?",o:["A. Restriction Rules grant access; Sharing Rules remove it","B. Restriction Rules can REDUCE visibility below OWDs; Sharing Rules can only open access above OWDs","C. Both tools open access — Restriction Rules just apply to custom objects only","D. Restriction Rules are only available in Enterprise Edition"],a:"B",w:"Sharing Rules can only open access above OWDs. Restriction Rules are the only declarative tool that can reduce visibility BELOW OWDs."},
+  {l:13,t:"Security & Access",q:"An admin needs to disable access to a custom app for a specific group of users. What is the best tool?",o:["A. Profiles","B. Sharing Rules","C. Web Tabs","D. Page Layouts"],a:"A",w:"Profiles control which apps users can see and access. Removing the app's visibility from a user's profile is the correct way to disable access for that group."},
+  {l:14,t:"Sales & Marketing",q:"What happens to a Lead record when it is converted?",o:["A. The Lead is deleted permanently","B. The Lead is deactivated and archived","C. Salesforce creates an Account, Contact, and optionally an Opportunity from the Lead data","D. The Lead is moved to a Converted Leads report"],a:"C",w:"Converting a Lead creates an Account, Contact, and optionally an Opportunity. The Lead record is marked Converted but is not deleted."},
+  {l:14,t:"Sales & Marketing",q:"A company needs to track groups of related Marketing Campaigns with roll-up statistics. What feature supports this?",o:["A. Campaign Member Status","B. Campaign Hierarchy","C. Campaign Influence","D. Campaign Templates"],a:"B",w:"Campaign Hierarchy allows campaigns to be nested under a parent campaign. Roll-up statistics aggregate from child campaigns up to the parent."},
+  {l:14,t:"Sales & Marketing",q:"A sales rep needs input from a product specialist on specific deals. The specialist needs record access only on those deals. What should the admin enable?",o:["A. Account Teams","B. Opportunity Teams","C. A new Sharing Rule for the specialist","D. A Permission Set for the specialist"],a:"B",w:"Opportunity Teams allow reps to add specific users to individual Opportunities with defined roles and access levels, granting targeted record access."},
+  {l:14,t:"Sales & Marketing",q:"An admin needs to add products and pricing so reps can add line items to Opportunities. What two objects must be configured first?",o:["A. Products and Price Books","B. Products and Campaigns","C. Price Books and Contracts","D. Assets and Products"],a:"A",w:"Products define what you sell. Price Books define what you charge. A Product must be added to at least one Price Book before it can be added to an Opportunity."},
+  {l:14,t:"Sales & Marketing",q:"A sales manager wants to see projected revenue per rep for this quarter based on pipeline stages. Which Salesforce feature supports this?",o:["A. Opportunity History Report","B. Forecasting","C. Pipeline Inspection","D. Territory Management"],a:"B",w:"Salesforce Forecasting rolls up Opportunity amounts by Forecast Category to give managers a projected revenue view by rep, team, and time period."},
+  {l:14,t:"Sales & Marketing",q:"A company needs to track product Manufacturer and Model, where available Models depend on the selected Manufacturer. How is this built?",o:["A. Create Manufacturer as a dependent picklist and Model as the controlling picklist","B. Create a Lookup field from Manufacturer to Model","C. Create Manufacturer as the controlling picklist and Model as the dependent picklist","D. Create a single multi-select picklist for both"],a:"C",w:"In a picklist dependency, the Controlling field drives which values appear in the Dependent field. Manufacturer controls which Model options appear."},
+  {l:15,t:"Service & Support",q:"A company wants Cases created automatically when customers email support@company.com. Which feature enables this?",o:["A. Web-to-Case","B. Email-to-Case","C. Case Assignment Rules","D. Case Auto-Response Rules"],a:"B",w:"Email-to-Case converts inbound emails to a designated address into Case records automatically. Web-to-Case handles web form submissions."},
+  {l:15,t:"Service & Support",q:"A support manager wants escalation rules to respect business hours. A case opened Friday evening should not breach SLA until Monday. What must be configured?",o:["A. Set the Escalation Rule 'Time Trigger' to skip weekends","B. Define Business Hours in Setup and assign them to the Escalation Rule","C. Create a validation rule that freezes case timers after 5pm","D. Use a Before-Save Flow to pause the escalation counter"],a:"B",w:"Business Hours define when the org is 'open'. Escalation Rules can reference Business Hours so time-based triggers only count during operating hours."},
+  {l:15,t:"Service & Support",q:"A case requires collaboration from agents in multiple departments. All team members need to view and update the case. Which feature best supports this?",o:["A. Case Assignment Rules","B. Case Teams","C. Queues","D. Escalation Rules"],a:"B",w:"Case Teams allow multiple users with defined roles to collaborate on a single Case record. Each team member gets a specified level of access to that case."},
+  {l:15,t:"Service & Support",q:"Which of the following is TRUE about Salesforce Knowledge?",o:["A. Knowledge articles can only be shared with internal agents, not customers","B. Knowledge requires a separate license for every user who reads articles","C. Knowledge articles can be assigned to Data Categories to control visibility by audience","D. Knowledge is only available in Service Cloud, not Sales Cloud"],a:"C",w:"Data Categories in Salesforce Knowledge control which articles are visible to which audiences — internal agents, partners, customers, or the public."},
+  {l:15,t:"Service & Support",q:"A company wants customers to submit support cases through a form on their website. Which feature should the admin configure?",o:["A. Email-to-Case","B. Web-to-Lead","C. Web-to-Case","D. Live Chat"],a:"C",w:"Web-to-Case generates HTML that embeds on a website, creating Cases in Salesforce automatically. Web-to-Lead is for sales inquiries, not support cases."},
+  {l:16,t:"Productivity & Collaboration",q:"A user wants to follow a colleague's activity updates without being assigned to shared records. Which feature enables this?",o:["A. Chatter Following","B. Task Assignment","C. Sharing Rules","D. Activity Timeline"],a:"A",w:"Chatter Following lets users subscribe to updates on a record or another user's profile — no record access or sharing required."},
+  {l:16,t:"Productivity & Collaboration",q:"What is the difference between a Task and an Event in Salesforce?",o:["A. Tasks have start/end times; Events are simple to-do items","B. Events have a specific date and time; Tasks are to-do items with a due date but no time block","C. Tasks can only be assigned to Leads; Events can be assigned to any record","D. There is no functional difference"],a:"B",w:"Events have a specific start time, end time, and appear on the calendar. Tasks are to-do items with only a due date — no time block, don't appear on the calendar."},
+  {l:16,t:"Productivity & Collaboration",q:"Which Salesforce feature allows users to share files, links, and Google Docs on record feeds and in libraries?",o:["A. Documents tab","B. Salesforce Files (Content)","C. Attachments","D. Knowledge"],a:"B",w:"Salesforce Files is the modern file management system — attached to records, shared in libraries, posted to Chatter, with version control."},
+  {l:7,t:"Data Management",q:"An admin needs to export all Salesforce data as a backup. What is the native built-in way to do this?",o:["A. Run a report on every object and export individually","B. Use the Data Export Service to schedule a full data export","C. Use Data Loader Export All on every object","D. Download a backup from the mobile app"],a:"B",w:"The Data Export Service (Setup → Data → Data Export) lets admins schedule a full org export as ZIP files of CSVs. It can run weekly or monthly."},
+  {l:7,t:"Data Management",q:"A Duplicate Rule is set to 'Alert' on Account creation. What happens when a user tries to create a duplicate?",o:["A. The save is blocked and the user must fix the data","B. The record is silently flagged with no user notification","C. The user sees a warning but can still save the record","D. The duplicate is automatically merged with the existing record"],a:"C",w:"Alert mode warns the user that a potential duplicate exists but allows them to save anyway. Block mode prevents the save entirely."},
+  {l:7,t:"Data Management",q:"What is the purpose of an External ID field in Salesforce?",o:["A. It links a Salesforce record to an external system and can be used as a matching key in Upsert operations","B. It is a system-generated ID Salesforce creates for every record","C. It replaces the standard 18-character Salesforce Record ID","D. It controls which external systems can access the record via API"],a:"A",w:"External IDs store identifiers from external systems. During a Data Loader Upsert, Salesforce uses the External ID to match incoming rows to existing records."},
+  {l:7,t:"Data Management",q:"Which two things should an admin verify before importing a large set of records? (Choose two)",o:["A. The import file includes a record owner for each record","B. Currency field values default to the personal currency of the record owner","C. Data has been de-duplicated in the import file prior to import","D. Validation rules are not triggered when importing with the Data Import Wizard"],a:"AC",w:"Record owner must be specified in the import file. Data should be de-duplicated before import. Validation rules ARE triggered during imports — D is false."},
+  {l:5,t:"Customize Fields & Objects",q:"A Lookup Filter is added to a Contact's Account lookup field. What does this do?",o:["A. It hides the Account field from users who don't meet the filter criteria","B. It restricts which Account records appear as valid options in the lookup search","C. It automatically populates the Account field based on the user's role","D. It prevents Contacts from being saved without an Account"],a:"B",w:"Lookup Filters restrict which records are valid targets in a lookup field — only Accounts matching the filter criteria appear in search results."},
+  {l:6,t:"Customize the UI",q:"A compact layout is configured on the Opportunity object. Where does this primarily affect the user experience?",o:["A. The full record detail page layout","B. The Kanban view columns only","C. The record highlights panel, mobile cards, and Chatter feed previews","D. List view columns in the Opportunities tab"],a:"C",w:"Compact Layouts define which fields appear in the record highlights panel, Salesforce Mobile cards, Chatter feed record links, and lookup hover panels."},
+  {l:6,t:"Customize the UI",q:"What is the difference between a Global Action and an Object-Specific Quick Action?",o:["A. Global Actions can only create records; Quick Actions can only update records","B. Global Actions are available anywhere in Salesforce; Object-Specific Actions only appear on a particular object's record page","C. Quick Actions require a Flow; Global Actions do not","D. Global Actions are available in the mobile app only"],a:"B",w:"Global Actions are accessible from anywhere via the global '+' button. Object-Specific Quick Actions appear on a specific record page and can use record context."},
+  {l:6,t:"Customize the UI",q:"A list view is created on the Accounts tab. Which sharing options are available?",o:["A. Only the creator can ever see it","B. Only: visible to me, or visible to all users","C. Visible to me, visible to specific groups/roles, or visible to all users","D. List views are always visible to all users in the org"],a:"C",w:"List views can be set to: visible only to you (private), shared with specific groups or roles, or visible to all users."},
+  {l:8,t:"Automation",q:"Which email template type supports merge fields AND rich formatting like tables and images, without requiring Apex?",o:["A. Text","B. HTML (with letterhead)","C. Custom (without letterhead)","D. Visualforce"],a:"B",w:"HTML templates with letterhead support rich formatting and merge fields without code. Text is plain text only. Visualforce requires coding."},
+  {l:8,t:"Automation",q:"An approval process is set to lock the record while pending. Who can still edit the record?",o:["A. Only the record owner","B. Only System Administrators","C. The administrator OR the current approver, depending on the process configuration","D. Nobody — the record is completely locked including admins"],a:"C",w:"The 'Record Editability' setting controls who can edit a locked record: 'Administrator only' or 'Administrator and Current Approver'. Admins always retain access."},
+  {l:8,t:"Automation",q:"A rep submitted the wrong Opportunity for approval. What can they do?",o:["A. Reject the approval from their own inbox","B. The admin must delete and recreate the record","C. The rep can use the 'Recall' button to withdraw the request (if recall is enabled)","D. Once submitted, an approval request cannot be withdrawn"],a:"C",w:"If 'Allow submitters to recall approval requests' is enabled, the submitter can click 'Recall Approval Request' to withdraw it before a final decision is made."},
+  {l:9,t:"Flow",q:"A Record-Triggered Flow fails mid-execution. What should the admin add to handle this gracefully?",o:["A. A Try-Catch element in the Flow","B. A Fault Connector path from the failing element to an error-handling notification","C. A Before-Save flow to validate before the After-Save flow runs","D. An Apex trigger to catch the exception"],a:"B",w:"Flows use Fault Connectors — alternate paths from elements that might fail. Without a fault connector, an unhandled error rolls back the record save."},
+  {l:9,t:"Flow",q:"An admin needs a Flow to run every night at midnight to flag Opportunities closing in 7 days. Which Flow type is best?",o:["A. Record-Triggered Flow (After-Save)","B. Screen Flow","C. Schedule-Triggered Flow","D. Platform Event-Triggered Flow"],a:"C",w:"Schedule-Triggered Flows run on a defined schedule against a batch of records matching criteria — designed for recurring time-based processing."},
+  {l:11,t:"Reports & Dashboards",q:"A Custom Report Type uses 'Each account must have at least one related contact.' Which accounts appear in reports?",o:["A. All accounts, whether or not they have contacts","B. Only accounts that have at least one related contact","C. Only accounts created in the last 90 days","D. All accounts, but contacts only show if they exist"],a:"B",w:"'Must have related records' acts as an inner join — only parent records with at least one matching child record appear in results."},
+  {l:11,t:"Reports & Dashboards",q:"A report folder is set to 'View Access' for the Sales Team public group. What can members do?",o:["A. Create new reports and save them to the folder","B. View and run existing reports only — they cannot edit or add reports","C. Share the folder with other teams","D. Move reports to other folders"],a:"B",w:"Viewer access lets users run reports but not save new ones to the folder or edit existing ones. Editor access is needed to add or modify reports."},
+  {l:11,t:"Reports & Dashboards",q:"Which two statements about custom summary formulas in reports are true? (Choose two)",o:["A. Reports can be grouped by a custom summary formula result","B. Custom summary formulas can reference a formula field within a report","C. Custom summary formulas can reference another custom summary formula","D. Custom summary formulas can be used in reports built from custom report types"],a:"BD",w:"Custom summary formulas CAN reference formula fields in a report (B) and CAN be used in custom report type-based reports (D). Reports cannot be grouped by formula results, and formulas cannot reference other formulas."},
+  {l:17,t:"AppExchange & Mobile",q:"What is the difference between a Managed and Unmanaged AppExchange package?",o:["A. Managed packages are free; Unmanaged packages are paid","B. Managed packages are upgradeable and code is protected; Unmanaged packages install open metadata the admin can modify","C. Unmanaged packages are only available to Salesforce employees","D. Managed packages only work in sandboxes; Unmanaged packages work in production"],a:"B",w:"Managed packages lock code so publishers can push upgrades. Unmanaged packages install open metadata the admin can read and modify — but can't be upgraded by the publisher."},
+  {l:17,t:"AppExchange & Mobile",q:"Before installing an AppExchange package in Production, what is the recommended first step?",o:["A. Install it directly in Production to test with live data","B. Review the package's security review status and install it in a Sandbox first","C. Submit a support ticket to Salesforce for approval","D. Install it in a Developer Org only — Production installation requires Salesforce approval"],a:"B",w:"Best practice: install in Sandbox first to test for conflicts and permission impacts. Always check the security review status before Production install."},
+  {l:17,t:"AppExchange & Mobile",q:"An admin wants to customize which items appear in the Salesforce Mobile App navigation for a group of users. Where is this configured?",o:["A. Setup → Mobile Administration → Mobile Navigation","B. Directly in the Salesforce Mobile App settings on each device","C. Setup → Apps → Mobile Apps → Salesforce → create a Mobile Navigation configuration and assign it to profiles","D. The mobile navigation always mirrors the full desktop navigation"],a:"C",w:"Mobile navigation is configured in Setup → Apps → Mobile Apps → Salesforce. Admins create navigation configurations and assign them to specific profiles."},
+
+  // ── FROM 2014 ADMIN CERT ──────────────────────────────────────
+  {l:17,t:"AppExchange & Mobile",q:"Which permission is required to install and uninstall packages from Salesforce AppExchange?",o:["A. Modify All Data","B. Download AppExchange Packages","C. Customize Application","D. Manage Users"],a:"B",w:"The 'Download AppExchange Packages' permission is specifically required to install and uninstall packages from AppExchange. Modify All Data and Customize Application do not grant this ability."},
+  {l:6,t:"Customize the UI",q:"Which user interface settings must be enabled for users to edit records directly in a list view? (Choose 2)",o:["A. Hover Details","B. Enhanced Lists","C. Inline Editing","D. Related List Quick Links"],a:"BC",w:"Both Enhanced Lists and Inline Editing must be enabled in Setup → User Interface. Enhanced Lists enables the list view controls; Inline Editing enables direct cell editing within them."},
+  {l:3,t:"Feature & Object Access",q:"Which tasks can a delegated administrator perform? (Choose 3)",o:["A. Log in as a user who has granted login access","B. Create and modify user profiles","C. Manage specified custom objects","D. Manage users within specified roles"],a:"ACD",w:"Delegated admins can log in as users who granted access, manage designated custom objects, and manage users within specified roles. They CANNOT create or modify profiles — only full admins can do that."},
+  {l:14,t:"Sales & Marketing",q:"Which schedule types can be defined for a product in Salesforce? (Choose 2)",o:["A. Delivery","B. Revenue","C. Discount","D. Quantity"],a:"BD",w:"Salesforce products support Revenue schedules (track payment installments over time) and Quantity schedules (track product delivery in increments). Delivery and Discount are not valid schedule types."},
+  {l:14,t:"Sales & Marketing",q:"How can a sales user relate an opportunity to a campaign? (Choose 2)",o:["A. Use the Campaign Influences related list on the opportunity","B. Run the Campaign Member import wizard from the opportunity","C. Select the Primary Campaign Source field on the opportunity","D. Add the opportunity directly via the Campaign record's related list"],a:"AC",w:"Sales users can relate an opportunity to a campaign via the Campaign Influences related list (tracks all influencing campaigns) or by selecting the Primary Campaign Source directly on the opportunity record."},
+  {l:14,t:"Sales & Marketing",q:"Sales management needs alerts when high-value opportunities near their close date, plus a list of opportunities open past their close date. Which two features meet this need? (Choose 2)",o:["A. Big Deal Alerts","B. Opportunity Kanban Notifications","C. Opportunity Update Reminders","D. Pipeline Inspection Alerts"],a:"AC",w:"Big Deal Alerts notify management when an opportunity exceeds a defined amount threshold. Opportunity Update Reminders send managers a scheduled summary of open opportunities — including ones past the close date."},
+  {l:13,t:"Security & Access",q:"A user's profile has login hours set to Monday–Friday 8am–5pm. The user logged in at 4:30pm and it is now 5:01pm. What should the user expect?",o:["A. The user can continue working until they manually log out","B. The user is placed in read-only mode until they re-authenticate","C. The user will be prompted to extend their session by 30 minutes","D. The user will be logged out and any unsaved work in progress will be lost"],a:"D",w:"When login hours expire while a user is active, Salesforce immediately ends the session. The user is logged out and any unsaved work is lost. Login hours restrict active sessions, not just login attempts."},
+  {l:8,t:"Automation",q:"Which customization options are available for Tasks in Salesforce? (Choose 2)",o:["A. Roll-up summary fields can be created for tasks","B. Record types can be created for tasks","C. Tasks can have a master-detail relationship with accounts","D. Validation rules can be created for tasks"],a:"BD",w:"Tasks support record types (for different layouts and picklist values) and validation rules (to enforce data quality). Tasks cannot have roll-up summary fields or master-detail relationships."},
+  {l:11,t:"Reports & Dashboards",q:"What should be used to control a user's ability to view a dashboard? (Choose 2)",o:["A. Sharing rules on the dashboard record","B. Source report folder access","C. The Running User's profile permissions","D. Dashboard folder access"],a:"BD",w:"Dashboard visibility requires two things: the user must have access to the dashboard folder AND the source report folder. Access to one without the other is insufficient."},
+  {l:3,t:"Feature & Object Access",q:"Universal Containers pushes an account number from an external system into Salesforce. Sales users must view it but must not modify it. How should this be configured?",o:["A. Set the field as required on the page layout","B. Create a validation rule that blocks all edits to the field","C. Set the field-level security to visible and read-only for the sales user profile","D. Remove the field from edit pages and display it only on detail pages"],a:"C",w:"FLS set to 'Visible' and 'Read Only' on the profile ensures users can see the field but cannot edit it anywhere — UI, API, or data loader. Page layout read-only alone doesn't protect against API or automation updates."},
+  {l:5,t:"Customize Fields & Objects",q:"What automatically occurs when a custom field is deleted? (Choose 2)",o:["A. Any workflow rules referencing the field are also deactivated","B. The field history tracking data for that field is deleted","C. All records that contained a value in that field are deleted","D. The field is removed from all associated page layouts"],a:"BD",w:"When a custom field is deleted, its field history tracking data is immediately deleted and the field is automatically removed from all page layouts. Workflow rules referencing the field are NOT automatically deleted — they must be manually updated."},
+  {l:8,t:"Automation",q:"What is required to make a user an approver in an approval process?",o:["A. The user must have the 'Manage Approvals' system permission","B. The user must be assigned a System Administrator profile","C. The user must have Modify All Data permission","D. The user must have read permission for the object in the approval process"],a:"D",w:"An approver only needs read permission on the object being approved. This allows non-admin subject matter experts like legal or finance leads to serve as approvers without elevated system access."},
+  {l:14,t:"Sales & Marketing",q:"When a lead is converted and an opportunity is created, which objects are related to the new opportunity by default? (Choose 2)",o:["A. Campaign","B. Account","C. Lead record","D. Contact"],a:"BD",w:"When a lead is converted, Salesforce automatically creates or links an Account and Contact. The new Opportunity is related to both. The original Lead record is marked Converted but is not directly linked to the Opportunity."},
+  {l:15,t:"Service & Support",q:"When configuring case assignment rules, cases can be assigned to which of the following? (Choose 3)",o:["A. Queue","B. Public Group","C. Partner Portal User","D. Internal Salesforce User"],a:"ACD",w:"Case assignment rules can route cases to Queues, Partner Portal Users, and internal Salesforce Users. Public Groups cannot be a direct case assignment target — queues are used for group assignment instead."},
+  {l:11,t:"Reports & Dashboards",q:"Which chart types can display summary values from two different levels of grouping in a report? (Choose 2)",o:["A. Pie chart","B. Grouped line chart","C. Funnel chart","D. Stacked bar chart"],a:"BD",w:"Grouped line charts and Stacked bar charts both support two grouping levels — one as the X-axis and one as the series/stack dimension. Pie and funnel charts only support a single grouping level."},
+  {l:11,t:"Reports & Dashboards",q:"Which statements about report folders are true? (Choose 2)",o:["A. Report folders can be shared directly with individual records","B. Users with the 'Manage Public Reports' permission can create public report folders","C. Field-level security determines which report folders users can see","D. Each user has a personal folder for their own reports and documents"],a:"BD",w:"Users need 'Manage Public Reports' to create public report folders. Each user also gets personal folders for their own reports and documents. Folders can't be shared with records, and FLS controls field access, not folder visibility."},
+  {l:15,t:"Service & Support",q:"Where can Salesforce Knowledge articles be accessed? (Choose 2)",o:["A. The Setup Audit Trail","B. The Lead conversion wizard","C. Customer and Partner portals","D. A related list on case records"],a:"CD",w:"Knowledge articles are available in Customer and Partner portals (for self-service) and via the Knowledge related list on case records (for agents). They are not accessible via Setup or the lead conversion wizard."},
+  {l:14,t:"Sales & Marketing",q:"The marketing team needs to create leads and distribute them to regional sales groups for qualification. How should an admin automate this?",o:["A. Create a workflow rule to update a region field on each lead","B. Manually assign leads each week using the Data Import Wizard","C. Create a queue for each regional group and a lead assignment rule to route leads to them","D. Create a screen flow to prompt users to assign each incoming lead"],a:"C",w:"Queues + lead assignment rules is the standard pattern. The assignment rule evaluates criteria on each new lead and routes it to the appropriate regional queue, where any team member can claim it."},
+  {l:11,t:"Reports & Dashboards",q:"How can an admin grant users access to view dashboards? (Choose 2)",o:["A. Assign users to a Dashboard Viewer permission set","B. Share dashboard folders with Public Groups","C. Add dashboards directly to user profiles","D. Share dashboard folders with roles"],a:"BD",w:"Dashboard access is folder-based. Admins share dashboard folders with Public Groups (for cross-role access) or Roles (for hierarchical access). There is no dashboard-specific permission set or profile-level dashboard assignment."},
+  {l:7,t:"Data Management",q:"Which field types can be designated as an External ID in Salesforce? (Choose 3)",o:["A. Date field","B. Email field","C. Number field","D. Text field"],a:"BCD",w:"External ID fields can be of type Email, Number, or Text (including Auto Number). Date fields are not eligible. External IDs allow matching during Upsert operations between Salesforce and external systems."},
+  {l:14,t:"Sales & Marketing",q:"A sales user updates the stage on an opportunity. Which two fields may be automatically updated as a result? (Choose 2)",o:["A. Close Date","B. Probability","C. Amount","D. Forecast Category"],a:"BD",w:"Opportunity Stage is mapped to both Probability (auto-populated from the stage) and Forecast Category (also derived from stage). These mappings can be customized per stage. Close Date and Amount are not automatically changed by stage updates."},
+  {l:11,t:"Reports & Dashboards",q:"Which types of data can be highlighted using conditional highlighting in a report? (Choose 3)",o:["A. Individual field values on each record row","B. Grand Totals","C. Summarized Totals","D. Summary Formulas"],a:"BCD",w:"Conditional highlighting applies color formatting to aggregate values: Grand Totals, Summarized Totals (subtotals), and Summary Formulas. It does NOT apply to individual row-level field values."},
+  {l:5,t:"Customize Fields & Objects",q:"Which customization options are available for standard fields in Salesforce? (Choose 3)",o:["A. Delete standard fields that are no longer needed","B. Edit picklist values for standard fields","C. Rename standard field labels in the user interface","D. Remove non-required standard fields from page layouts"],a:"BCD",w:"Admins can edit picklist values on standard fields, rename their UI labels (the API name stays the same), and remove non-required fields from page layouts. Standard fields can NEVER be permanently deleted from Salesforce."},
+  {l:5,t:"Customize Fields & Objects",q:"What should an admin consider when deleting a custom field? (Choose 3)",o:["A. The field is immediately and permanently deleted with no recovery option","B. Field values should be archived before the field is deleted","C. Deleted fields and values can be restored within 15 days","D. Fields used in workflow and assignment rules cannot be deleted"],a:"BCD",w:"Deleted custom fields enter a soft-deleted state for 15 days (recoverable). Values should be exported first since recovery is time-limited. Fields actively used in workflow or assignment rules are blocked from deletion until removed from those rules."},
+  {l:4,t:"Record Access",q:"Universal Containers sets OWD for Opportunities to Private. Which records does an opportunity pipeline report return when run by a regional manager?",o:["A. All opportunity records across the entire org","B. Only opportunities the manager personally created","C. Opportunities owned by users in the same role as the manager","D. Opportunities owned by the manager and all users below them in the role hierarchy"],a:"D",w:"With Private OWD, users see their own records plus records owned by users below them in the role hierarchy. A manager sees their team's pipeline — not the whole org, and not just their own records."},
+  {l:13,t:"Security & Access",q:"What does Salesforce check before allowing a user to log in through the user interface? (Choose 3)",o:["A. Whether the user's browser version is supported","B. Whether the user has active Chatter notifications","C. Whether the user's profile has login hour restrictions","D. Whether the user's IP address falls within trusted IP ranges"],a:"ACD",w:"Before granting access, Salesforce checks login hour restrictions, trusted IP ranges, and browser/client compatibility. Chatter notification status has no bearing on login authentication."},
+  {l:6,t:"Customize the UI",q:"A new account record type was created but sales users cannot select it when creating new records. What are the two possible causes? (Choose 2)",o:["A. The record type's associated page layout was not saved","B. The record type has not been activated","C. The record type is missing required custom fields","D. The record type has not been added to the sales user profile"],a:"BD",w:"A record type must be both activated AND assigned to a profile before those users can select it. An unactivated record type won't appear in the picklist. A record type not assigned to the profile won't appear for those users either."},
+  {l:4,t:"Record Access",q:"Criteria-based sharing rules can be created for which standard objects? (Choose 3)",o:["A. Products","B. Contacts","C. Accounts","D. Opportunities"],a:"BCD",w:"Criteria-based sharing rules are supported for Accounts, Contacts, Opportunities, and several other standard objects. Products use price books and product catalog controls, not criteria-based sharing rules."},
+  {l:8,t:"Automation",q:"What is the correct processing order of automation tools during a Salesforce record save?",o:["A. Workflow Rules → Validation Rules → Assignment Rules → Escalation Rules","B. Assignment Rules → Validation Rules → Workflow Rules → Escalation Rules","C. Validation Rules → Assignment Rules → Workflow Rules → Escalation Rules","D. Validation Rules → Workflow Rules → Assignment Rules → Escalation Rules"],a:"C",w:"The correct order is: Validation Rules → Assignment Rules → Workflow Rules → Escalation Rules (among other steps). If the record fails validation, it never reaches assignment or workflow processing."},
+  {l:11,t:"Reports & Dashboards",q:"A sales user has 'Create and Customize Reports' on their profile but cannot save to public folders. What else must the admin add?",o:["A. Grant the 'View All Data' system permission","B. Make the user a Report Builder administrator","C. Add the 'Manage Public Reports' permission to the user's profile","D. Share all existing public folders with the user at Editor level"],a:"C",w:"'Create and Customize Reports' lets users build reports in personal folders only. To save to PUBLIC folders and manage public report folders, users also need the 'Manage Public Reports' profile permission."},
+  {l:15,t:"Service & Support",q:"When would an admin consider creating a new record type for Cases? (Choose 2)",o:["A. When the support team grows beyond 10 agents","B. When different picklist values are needed for different case types","C. When cases need escalation at different time thresholds","D. When multiple different page layouts are required for different case types"],a:"BD",w:"Record types enable different picklist values (e.g., different priority levels per type) and different page layouts (e.g., billing vs. technical support showing different fields). Team size and escalation thresholds are handled by queues and escalation rules, not record types."},
+  {l:13,t:"Security & Access",q:"Which features restrict a user's ability to log in to Salesforce? (Choose 2)",o:["A. Two-Factor Authentication Settings","B. Login Hours","C. Session Timeout Settings","D. Login IP Ranges"],a:"BD",w:"Login Hours (on profiles) restrict which times of day users can log in. Login IP Ranges (also on profiles) restrict which network addresses are permitted. Two-Factor Authentication adds a second verification step but doesn't prevent login — it just requires additional verification."},
+  {l:4,t:"Record Access",q:"Which statements about sharing rules are true? (Choose 2)",o:["A. Sharing rules can restrict access below organization-wide defaults","B. Sharing rules can only be created for standard objects","C. Sharing rules open up access to records beyond OWD settings","D. Sharing rules can grant record access to roles and public groups"],a:"CD",w:"Sharing rules OPEN access only — they cannot restrict below the OWD. They can be created for both standard AND custom objects. Valid sharing targets include roles, public groups, territories, and specific users."},
+  {l:15,t:"Service & Support",q:"The support team needs to capture different info for product vs. inquiry cases, with more lifecycle steps for product cases. Which three features should the admin use? (Choose 3)",o:["A. Custom objects for each case type","B. Record types","C. Support processes","D. Page layouts"],a:"BCD",w:"Record types control which picklist values and page layouts are available per type. Page layouts control which fields appear. Support processes define the lifecycle stages per case type. Together these three handle all the requirements."},
+  {l:3,t:"Feature & Object Access",q:"Which settings are controlled by a user's profile? (Choose 3)",o:["A. Role hierarchy position","B. Record type assignment","C. Field-level security","D. Assigned apps"],a:"BCD",w:"Profiles control record type assignments, field-level security (which fields users can see/edit), and which apps are visible in the App Launcher. Role hierarchy position is set on the user record separately and is not controlled by the profile."},
+  {l:8,t:"Automation",q:"An opportunity meets a time-dependent workflow rule with an action scheduled for July 23. It's edited before that date and no longer meets the criteria. What happens?",o:["A. The action fires immediately when criteria is no longer met","B. The workflow rule is automatically deactivated","C. The time-dependent action is automatically removed from the pending queue","D. The action still fires on July 23 regardless of current criteria"],a:"C",w:"When a record is edited and no longer meets workflow criteria, any pending time-dependent actions for that record are automatically removed from the workflow queue. This prevents stale automation from firing on records that have since changed."},
+  {l:8,t:"Automation",q:"Which capabilities are available with a workflow task? (Choose 2)",o:["A. A task can send an outbound message to an external system","B. A task can update a field on a related object","C. A task can be reused across multiple workflow rules","D. A task can be tracked in the Activity History related list"],a:"CD",w:"Workflow tasks can be reused in multiple rules (configure once, reference from many) and always appear in Activity History. Tasks cannot send outbound messages (a separate workflow action type) or update related object fields."},
+  {l:4,t:"Record Access",q:"The sales operations team needs to read, edit, delete, and transfer all records owned by sales reps. How should the admin configure this?",o:["A. Create a permission set with 'Modify All' on all objects","B. Set the OWD for all relevant objects to Public Read/Write","C. Create an ownership-based sharing rule for all sales rep records","D. Define a role hierarchy where the sales operations role is above the sales rep role"],a:"D",w:"The Role Hierarchy is the correct tool — users in higher roles can work with all records owned by users below them. 'Modify All' and Public R/W are overly broad. Sharing rules cannot grant delete or transfer rights."},
+  {l:16,t:"Productivity & Collaboration",q:"Which of the following are features of Chatter in Salesforce? (Choose 3)",o:["A. Merge Fields","B. Bookmarks","C. Recommendations","D. Feeds"],a:"BCD",w:"Chatter includes Feeds (activity streams), Bookmarks (save posts to revisit), and Recommendations (suggested people, groups, and records). Merge Fields are for email templates and formulas, not Chatter."},
+  {l:15,t:"Service & Support",q:"What is the purpose of the Service Cloud Customer portal? (Choose 2)",o:["A. To replace Salesforce's internal case management for agents","B. To allow customers to log and check the status of their own cases online","C. To provide web self-service by exposing Salesforce Knowledge articles","D. To allow customers to manage their own Salesforce user accounts"],a:"BC",w:"The Customer portal lets customers log and track their own cases and access Knowledge articles for self-service resolution. It doesn't replace internal agent case management or allow customers to manage user accounts."},
+  {l:13,t:"Security & Access",q:"A user is locked out after multiple failed login attempts. How can the admin restore access? (Choose 2)",o:["A. Delete and recreate the user account","B. Temporarily disable org-wide password policies","C. Click 'Unlock' on the user's record detail page","D. Click 'Reset Password' on the user's record detail page"],a:"CD",w:"Admins can click 'Unlock' to clear the lockout without changing the password, or 'Reset Password' to email a new password link (which also clears the lockout). Deleting the account or disabling password policies are inappropriate responses."},
+  {l:7,t:"Data Management",q:"When importing data, what happens if some records do NOT meet data validation criteria?",o:["A. The entire import batch fails and no records are imported","B. All records import with invalid ones flagged for manual review","C. The import pauses and prompts the admin to fix invalid records","D. The import fails only for the records with invalid data; valid records import successfully"],a:"D",w:"Salesforce processes records individually during import. Valid records succeed while invalid ones fail. After import, the admin receives a results file listing which records failed and why — allowing targeted correction and re-import."},
+  {l:14,t:"Sales & Marketing",q:"The VP of Sales added 'Verbal Agreement' as a new stage picklist value but users cannot see it. What should the admin do?",o:["A. Activate the picklist value in Field Settings","B. Rebuild the page layout to include the new stage","C. Assign the new stage value to each user's profile","D. Add the new stage value to the appropriate Sales Process"],a:"D",w:"Opportunity Stages must be added to the Sales Process in addition to the picklist. The Sales Process defines which stage values are available per Record Type. Adding a value to the picklist alone doesn't make it available to users."},
+  {l:2,t:"User Setup",q:"Which feature licenses can be assigned to a user record in Salesforce? (Choose 2)",o:["A. Lightning Platform Starter","B. Service Cloud User","C. CRM Analytics Plus","D. Knowledge User"],a:"BD",w:"Feature licenses like Service Cloud User and Knowledge User grant access to specific Salesforce products beyond the base license and are assigned individually on the user record. Lightning Platform Starter and CRM Analytics Plus are full user license types, not feature licenses."},
+  {l:8,t:"Automation",q:"Which types of customization can be applied to Activities (Tasks and Events)? (Choose 3)",o:["A. Roll-up summary fields","B. Workflow Rules","C. Assignment Rules","D. Validation Rules"],a:"BCD",w:"Activities support Workflow Rules, Assignment Rules, and Validation Rules. Roll-up summary fields require a Master-Detail relationship, which Activities don't support — tasks and events use lookup relationships to related records."},
+  {l:5,t:"Customize Fields & Objects",q:"Which circumstance will prevent an admin from deleting a custom field?",o:["A. The field is referenced in a custom report type","B. The field appears on more than one page layout","C. The field has been populated on more than 1,000 records","D. The field is used in a workflow field update action"],a:"D",w:"Fields referenced in active workflow field updates, assignment rules, or validation rules cannot be deleted until first removed from those automations. Simply being on a page layout or having data in it doesn't block deletion."},
+  {l:4,t:"Record Access",q:"What levels of record access can be granted through sharing rules? (Choose 2)",o:["A. Full Access","B. Read Only","C. Owner Only","D. Read/Write"],a:"BD",w:"Sharing rules can grant Read Only (view but not edit) or Read/Write (view and edit) access. They cannot grant Full Access (which includes manage/share/delete rights) — that level of access requires ownership or 'Modify All' permission."},
+  {l:2,t:"User Setup",q:"When multiple currencies are enabled, which currency serves as the basis for all conversion rates?",o:["A. The currency of the admin who enabled multiple currencies","B. The default currency of the most recently created user","C. Corporate currency","D. USD — Salesforce always requires USD as the base currency"],a:"C",w:"Corporate Currency is the org's base currency set in Company Information. All other currencies are defined as exchange rates relative to it. The corporate currency can be any currency — it doesn't have to be USD."},
+  {l:8,t:"Automation",q:"What should an admin consider when configuring workflow rules? (Choose 2)",o:["A. Workflow rules can only fire once per record, ever","B. Rule actions can take place immediately or on a specific future date","C. Workflow rules automatically replace validation rules for duplicate records","D. Rules can be evaluated when records are created, or when created and edited"],a:"BD",w:"Workflow rules support immediate actions (fire on save) and time-dependent actions (scheduled for a future date). They can evaluate on 'Created' only, or 'Created, and every time it's edited'. They don't replace validation rules."},
+  {l:1,t:"Salesforce Fundamentals",q:"Which standard objects have a one-to-many relationship with the Account object? (Choose 3)",o:["A. Campaign","B. Case","C. Contact","D. Opportunity"],a:"BCD",w:"Accounts are the parent in one-to-many relationships with Cases (support cases), Contacts (people), and Opportunities (deals). Campaigns don't have a direct relationship with Accounts — they relate through Campaign Members."},
+  {l:14,t:"Sales & Marketing",q:"Which statements about products and price books in Salesforce are true? (Choose 2)",o:["A. A product can only exist in one price book at a time","B. Price books can only be used with Enterprise Edition or higher","C. A product can have a different list price in different price books","D. The standard and list price for a product can be listed in multiple currencies"],a:"CD",w:"A product can appear in multiple price books with different prices (e.g., a retail price book vs. a partner price book). When multiple currencies are enabled, prices can be set in each currency. A product can belong to many price books simultaneously."},
+  {l:7,t:"Data Management",q:"An admin needs to mass update the Lead Source field on opportunity records. How can this be done? (Choose 2)",o:["A. Create a workflow rule to update Lead Source on all existing records","B. Export opportunities and update using the Data Import Wizard","C. Use the Setup Audit Trail to reverse previous Lead Source values","D. Create a list view for opportunities and update using inline editing"],a:"BD",w:"Two valid approaches: export the records, update in a spreadsheet, and re-import using the Data Import Wizard; OR create a list view with the relevant opportunities and use inline editing to update directly. Workflow rules don't retroactively update records and Setup Audit Trail is read-only."},
+  {l:6,t:"Customize the UI",q:"Which user interface settings can a system administrator enable in Salesforce? (Choose 3)",o:["A. Enable Enhanced List Views","B. Enable Field History Tracking","C. Enable Hover Details","D. Enable Spell Checker"],a:"ACD",w:"In Setup → User Interface, admins can enable Enhanced List Views, Hover Details (floating panels on links), and Spell Checker for text fields. Field History Tracking is configured per object in Object Manager, not in the global UI Settings."},
+  {l:6,t:"Customize the UI",q:"Which components can be included in a custom Home page layout? (Choose 3)",o:["A. Apex Code Widgets","B. Dashboard Components","C. Messages and Alerts","D. Pending Approvals List"],a:"BCD",w:"Custom Home page layouts can include Dashboard components, Messages and Alerts, and a Pending Approvals list, among others. Apex Code Widgets are not a standard Home page component type."},
+  {l:13,t:"Security & Access",q:"Which password management options are available to a system administrator? (Choose 3)",o:["A. Admins can grant users the 'Password Never Expires' permission","B. Admins can set different password complexity rules per individual user","C. Admins can reset passwords for all users at once","D. Admins can customize the message sent to locked-out users"],a:"ACD",w:"Admins can grant 'Password Never Expires' per user profile, use 'Reset All Passwords' to force an org-wide reset, and customize the lockout message in Password Policies. Password complexity rules are set org-wide — they cannot be customized per individual user."},
+  {l:14,t:"Sales & Marketing",q:"A formula field on the Lead object calculates a numeric score. How can this value be preserved on the Account when the lead is converted?",o:["A. Lead formula fields automatically copy to all converted object fields","B. The lead formula field value can be mapped to a number field on the Account record","C. Formula fields cannot be mapped during lead conversion","D. The admin must create a flow to copy the value post-conversion"],a:"B",w:"During lead conversion, custom field values can be mapped to compatible fields on Account, Contact, or Opportunity. A lead formula field's calculated value can be mapped to a Number field on Account — the mapping is configured in Setup → Lead Conversion field mappings."},
+  {l:14,t:"Sales & Marketing",q:"What should an admin consider when configuring the lead conversion process? (Choose 2)",o:["A. Standard lead fields auto-map to account, contact, and opportunity fields during conversion","B. Converting a lead always creates a new account even if a matching one exists","C. Custom lead fields can be mapped to account, contact, and opportunity fields","D. Lead conversion cannot create an opportunity — it must be created separately"],a:"AC",w:"Standard lead fields (Name, Company, Email, etc.) automatically map to standard fields during conversion. Custom lead fields require explicit mapping in Setup → Lead Conversion before values carry over. Conversion can optionally link to an existing account and optionally create an opportunity."}
+];
+
+/* ─── HELPERS ────────────────────────────────────────────────── */
+const x=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const letters=q=>q.a.split('');
+const isMulti=q=>q.a.length>1;
+const topics=()=>[...new Set(QUIZ.map(q=>q.t))];
+
+/* ─── MODE SWITCH ────────────────────────────────────────────── */
+function switchMode(m){
+  document.getElementById('studyView').style.display=m==='study'?'block':'none';
+  document.getElementById('examView').style.display=m==='exam'?'block':'none';
+  document.getElementById('tabStudy').classList.toggle('active',m==='study');
+  document.getElementById('tabExam').classList.toggle('active',m==='exam');
+  if(m==='exam'&&!examInited)initExam();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STUDY MODE
+═══════════════════════════════════════════════════════════════ */
+let studyFilter='all';
+let SS={}; // studyState: idx→{sel:[],answered,correct}
+
+function buildFilters(){
+  const el=document.getElementById('topicFilters');
+  let h=`<button class="tf-btn active" onclick="setFilter('all')"><span>All Topics</span><span class="tfc">${QUIZ.length}</span></button>`;
+  topics().forEach(t=>{
+    const c=QUIZ.filter(q=>q.t===t).length;
+    h+=`<button class="tf-btn" onclick="setFilter('${x(t)}')" id="tf_${x(t).replace(/\W/g,'_')}"><span>${x(t)}</span><span class="tfc">${c}</span></button>`;
+  });
+  el.innerHTML=h;
+}
+
+function setFilter(v){
+  studyFilter=v;
+  document.querySelectorAll('.tf-btn').forEach(b=>{
+    const bn=b.querySelector('span')?.textContent;
+    b.classList.toggle('active',(v==='all'&&bn==='All Topics')||(bn===v));
+  });
+  renderStudy();
+}
+
+function renderStudy(){
+  const qs=studyFilter==='all'?QUIZ:QUIZ.filter(q=>q.t===studyFilter);
+  document.getElementById('spbTotal').textContent=qs.length;
+  updateStudyProg(qs);
+  let h='';
+  qs.forEach((q,i)=>{
+    const gi=QUIZ.indexOf(q);
+    const s=SS[gi]||{};
+    const ans=!!s.answered;
+    const cl=ans?(s.correct?'ok':'bad'):'';
+    const ml=isMulti(q);
+    const ca=letters(q);
+    const opts=q.o.map(opt=>{
+      const ltr=opt[0];
+      const isc=ca.includes(ltr);
+      const issel=(s.sel||[]).includes(ltr);
+      let c='sq-opt';
+      if(ans){c+=' locked';if(isc)c+=' correct';else if(issel)c+=' wrong';}
+      else if(issel)c+=' sel';
+      return `<button class="${c}" onclick="selStudyOpt(${gi},'${ltr}')"><span class="ol">${ltr}</span><span>${x(opt.slice(3))}</span></button>`;
+    }).join('');
+    const expCl=ans?('sq-exp show '+(s.correct?'ok':'bad')):'sq-exp';
+    const wrongAns=ans&&!s.correct?` — Answer: ${ca.map(l=>{const o=q.o.find(o=>o[0]===l);return o?l+'. '+o.slice(3):l;}).join(' and ')}`:''
+    h+=`<div class="sq-card ${cl}" id="sqc${gi}">
+      <div class="sq-head">
+        <div class="sq-meta">
+          <span class="sq-lbadge">${x(q.t)}</span>
+          <span class="sq-num">#${i+1}</span>
+          ${ml?`<span class="multi-badge">Choose ${ca.length}</span>`:''}
+        </div>
+        <div class="sq-q">${x(q.q)}</div>
+      </div>
+      <div class="sq-opts">${opts}</div>
+      <div class="sq-actions">
+        <button class="check-btn" id="sqb${gi}" onclick="checkStudy(${gi})" ${(s.sel||[]).length===0||ans?'disabled':''}>Check Answer</button>
+      </div>
+      <div class="${expCl}" id="sqe${gi}">
+        <div class="ev">${ans?(s.correct?'✓ Correct':'✗ Incorrect'+wrongAns):''}</div>
+        <div>${x(q.w)}</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('sqList').innerHTML=h;
+}
+
+function selStudyOpt(gi,ltr){
+  const q=QUIZ[gi];if(!q)return;
+  const s=SS[gi]||{sel:[],answered:false};
+  if(s.answered)return;
+  if(isMulti(q)){const i=s.sel.indexOf(ltr);i>-1?s.sel.splice(i,1):s.sel.push(ltr);}
+  else s.sel=[ltr];
+  SS[gi]=s;
+  const card=document.getElementById('sqc'+gi);
+  card?.querySelectorAll('.sq-opt').forEach(b=>{
+    const l=b.querySelector('.ol')?.textContent?.trim();
+    b.classList.toggle('sel',s.sel.includes(l));
+  });
+  const btn=document.getElementById('sqb'+gi);
+  if(btn)btn.disabled=s.sel.length===0;
+}
+
+function checkStudy(gi){
+  const q=QUIZ[gi];if(!q)return;
+  const s=SS[gi]||{sel:[]};
+  const correct=[...s.sel].sort().join('')===[...letters(q)].sort().join('');
+  s.answered=true;s.correct=correct;SS[gi]=s;
+  updateStudyProg(studyFilter==='all'?QUIZ:QUIZ.filter(q=>q.t===studyFilter));
+  const card=document.getElementById('sqc'+gi);
+  if(!card)return;
+  card.classList.toggle('ok',correct);card.classList.toggle('bad',!correct);
+  const ca=letters(q);
+  card.querySelectorAll('.sq-opt').forEach(b=>{
+    const l=b.querySelector('.ol')?.textContent?.trim();
+    b.classList.add('locked');b.classList.remove('sel');
+    if(ca.includes(l))b.classList.add('correct');
+    else if(s.sel.includes(l))b.classList.add('wrong');
+  });
+  const btn=document.getElementById('sqb'+gi);if(btn)btn.disabled=true;
+  const exp=document.getElementById('sqe'+gi);
+  if(exp){
+    exp.className='sq-exp show '+(correct?'ok':'bad');
+    const wrongAns=!correct?` — Answer: ${ca.map(l=>{const o=q.o.find(o=>o[0]===l);return o?l+'. '+o.slice(3):l;}).join(' and ')}`:''
+    exp.innerHTML=`<div class="ev">${correct?'✓ Correct':'✗ Incorrect'+wrongAns}</div><div>${x(q.w)}</div>`;
+  }
+}
+
+function updateStudyProg(qs){
+  if(!qs)qs=studyFilter==='all'?QUIZ:QUIZ.filter(q=>q.t===studyFilter);
+  const done=qs.filter(q=>(SS[QUIZ.indexOf(q)]||{}).answered).length;
+  const tot=qs.length;
+  document.getElementById('spbDone').textContent=done;
+  document.getElementById('spbFill').style.width=(tot?(done/tot*100):0)+'%';
+}
+
+function resetStudy(){SS={};renderStudy();}
+
+/* ═══════════════════════════════════════════════════════════════
+   EXAM MODE
+═══════════════════════════════════════════════════════════════ */
+let examInited=false;
+let examCfg='timed';
+let examTopics=new Set();
+let examQ=[];
+let examIdx=0;
+let examAns=[];
+let examTimer=null;
+let examSecs=6300;
+let examSel=[];
+let examSubmitted=false;
+
+function initExam(){
+  examInited=true;
+  topics().forEach(t=>examTopics.add(t));
+  let h='';
+  topics().forEach(t=>{
+    h+=`<div class="chip on" id="chip_${t.replace(/\W/g,'_')}" onclick="toggleTopic('${x(t)}')">${x(t)}</div>`;
+  });
+  document.getElementById('topicChips').innerHTML=h;
+}
+
+function setCfg(type){
+  examCfg=type;
+  document.getElementById('cfgTimed').classList.toggle('sel',type==='timed');
+  document.getElementById('cfgUntimed').classList.toggle('sel',type==='untimed');
+}
+
+function toggleTopic(name){
+  const id='chip_'+name.replace(/\W/g,'_');
+  const el=document.getElementById(id);if(!el)return;
+  if(examTopics.has(name)){examTopics.delete(name);el.classList.remove('on');}
+  else{examTopics.add(name);el.classList.add('on');}
+}
+
+function toggleAll(on){
+  topics().forEach(t=>{
+    const el=document.getElementById('chip_'+t.replace(/\W/g,'_'));if(!el)return;
+    on?examTopics.add(t):examTopics.delete(t);
+    el.classList.toggle('on',on);
+  });
+}
+
+function startExam(){
+  const pool=QUIZ.filter(q=>examTopics.has(q.t));
+  if(!pool.length){alert('Please select at least one topic.');return;}
+  // Shuffle and cap at 65 to match the real exam format
+  const shuffled=[...pool].sort(()=>Math.random()-.5);
+  examQ=shuffled.slice(0,65);
+  examIdx=0;examAns=[];
+  document.getElementById('examSetup').style.display='none';
+  document.getElementById('examActive').style.display='block';
+  document.getElementById('hudTot').textContent=examQ.length;
+  if(examCfg==='timed'){
+    examSecs=6300;
+    const t=document.getElementById('hudTimer');
+    t.classList.remove('hidden');
+    tickTimer();
+    examTimer=setInterval(()=>{examSecs--;tickTimer();if(examSecs<=0){clearInterval(examTimer);finishExam();}},1000);
+  }
+  renderExamQ();
+}
+
+function tickTimer(){
+  const h=Math.floor(examSecs/3600),m=Math.floor((examSecs%3600)/60),s=examSecs%60;
+  const el=document.getElementById('hudTimer');
+  el.textContent=h>0?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`;
+  el.className='hud-timer'+(examSecs<300?' danger':examSecs<600?' warn':'');
+}
+
+function renderExamQ(){
+  if(examIdx>=examQ.length){finishExam();return;}
+  examSel=[];examSubmitted=false;
+  const q=examQ[examIdx];const ml=isMulti(q);
+  document.getElementById('hudCur').textContent=examIdx+1;
+  document.getElementById('hudFill').style.width=(examIdx/examQ.length*100)+'%';
+  document.getElementById('hudC').textContent=examAns.filter(a=>a.c).length;
+  document.getElementById('hudW').textContent=examAns.filter(a=>!a.c&&!a.sk).length;
+  document.getElementById('eqMeta').innerHTML=
+    `Question ${examIdx+1} of ${examQ.length} &nbsp;
+    <span class="eq-topic">${x(q.t)}</span>
+    ${ml?`<span class="eq-multi">Choose ${letters(q).length}</span>`:''}`;
+  document.getElementById('eqQ').textContent=q.q;
+  document.getElementById('eqOpts').innerHTML=q.o.map(opt=>{
+    const ltr=opt[0];
+    return `<button class="eq-opt" id="eo${ltr}" onclick="selExamOpt('${ltr}')"><span class="eol">${ltr}</span><span>${x(opt.slice(3))}</span></button>`;
+  }).join('');
+  const fb=document.getElementById('eqFb');
+  fb.className='eq-feedback';
+  document.getElementById('submitBtn').disabled=true;
+  document.getElementById('submitBtn').classList.remove('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+  document.getElementById('skipBtn').style.visibility='';
+}
+
+function selExamOpt(ltr){
+  if(examSubmitted)return;
+  const q=examQ[examIdx];
+  if(isMulti(q)){const i=examSel.indexOf(ltr);i>-1?examSel.splice(i,1):examSel.push(ltr);}
+  else examSel=[ltr];
+  document.querySelectorAll('.eq-opt').forEach(b=>{
+    const l=b.querySelector('.eol')?.textContent?.trim();
+    b.classList.toggle('sel',examSel.includes(l));
+  });
+  document.getElementById('submitBtn').disabled=examSel.length===0;
+}
+
+function submitAnswer(){
+  if(!examSel.length||examSubmitted)return;
+  examSubmitted=true;
+  const q=examQ[examIdx];
+  const correct=[...examSel].sort().join('')===[...letters(q)].sort().join('');
+  examAns.push({gi:QUIZ.indexOf(q),sel:[...examSel],c:correct,sk:false});
+  const ca=letters(q);
+  document.querySelectorAll('.eq-opt').forEach(b=>{
+    const l=b.querySelector('.eol')?.textContent?.trim();
+    b.classList.add('locked');b.classList.remove('sel');
+    if(ca.includes(l))b.classList.add('correct');
+    else if(examSel.includes(l))b.classList.add('wrong');
+  });
+  const fb=document.getElementById('eqFb');
+  fb.className='eq-feedback show '+(correct?'ok':'bad');
+  const ansText=ca.map(l=>{const o=q.o.find(o=>o[0]===l);return o?l+'. '+o.slice(3):l;}).join(' and ');
+  document.getElementById('eqFbVerdict').textContent=correct?'✓ Correct':`✗ Incorrect — Answer: ${ansText}`;
+  document.getElementById('eqFbWhy').textContent=q.w;
+  document.getElementById('submitBtn').classList.add('hidden');
+  document.getElementById('nextBtn').classList.remove('hidden');
+  document.getElementById('skipBtn').style.visibility='hidden';
+  document.getElementById('hudC').textContent=examAns.filter(a=>a.c).length;
+  document.getElementById('hudW').textContent=examAns.filter(a=>!a.c&&!a.sk).length;
+}
+
+function skipQ(){
+  const q=examQ[examIdx];
+  examAns.push({gi:QUIZ.indexOf(q),sel:[],c:false,sk:true});
+  examIdx++;renderExamQ();
+}
+
+function nextQ(){examIdx++;renderExamQ();}
+
+function finishExam(){
+  clearInterval(examTimer);
+  document.getElementById('examActive').style.display='none';
+  document.getElementById('resultsScreen').style.display='block';
+  const tot=examAns.length,correct=examAns.filter(a=>a.c).length;
+  const wrong=examAns.filter(a=>!a.c&&!a.sk).length,skip=examAns.filter(a=>a.sk).length;
+  const pct=tot?Math.round(correct/tot*100):0;
+  const pass=pct>=65;
+  const ring=document.getElementById('scoreRing');
+  ring.className='score-ring '+(pass?'pass':'fail');
+  document.getElementById('rPct').textContent=pct+'%';
+  document.getElementById('rTitle').textContent=pass?'🎉 Passing Score!':'Keep Practicing';
+  document.getElementById('rMeta').innerHTML=`<span>${correct}</span> of <span>${tot}</span> correct &nbsp;·&nbsp; 65% to pass`;
+  document.getElementById('rC').textContent=correct;
+  document.getElementById('rW').textContent=wrong;
+  document.getElementById('rS').textContent=skip;
+  // breakdown
+  const tm={};
+  examAns.forEach(a=>{
+    const q=QUIZ[a.gi];if(!q)return;
+    if(!tm[q.t])tm[q.t]={c:0,tot:0,l:q.l};
+    tm[q.t].tot++;if(a.c)tm[q.t].c++;
+  });
+  let rows='';
+  Object.entries(tm).sort((a,b)=>(a[1].c/a[1].tot)-(b[1].c/b[1].tot)).forEach(([t,d])=>{
+    const p=Math.round(d.c/d.tot*100);
+    const col=p>=80?'var(--green)':p>=60?'#f59e0b':'var(--red)';
+    const ln=d.l<=12?d.l:null;
+    const href=ln?`scenarios.html?lesson=${ln}`:'scenarios.html';
+    rows+=`<div class="bd-row">
+      <span class="bd-topic">${x(t)}</span>
+      <div class="bd-bar-wrap"><div class="bd-bar" style="width:${p}%;background:${col}"></div></div>
+      <span class="bd-score" style="color:${col}">${d.c}/${d.tot}</span>
+      <a class="bd-link" href="${href}">Review →</a>
+    </div>`;
+  });
+  document.getElementById('bdRows').innerHTML=rows||'<div style="color:var(--text3);font-size:.83rem;padding:.4rem 0">No answered questions.</div>';
+}
+
+function retake(){
+  clearInterval(examTimer);
+  document.getElementById('resultsScreen').style.display='none';
+  document.getElementById('examActive').style.display='none';
+  document.getElementById('examSetup').style.display='';
+  const t=document.getElementById('hudTimer');
+  t.classList.add('hidden');t.textContent='1:45:00';
+}
+
+/* ─── INIT ───────────────────────────────────────────────────── */
+document.getElementById('studyView').style.display='block';
+document.getElementById('examView').style.display='none';
+buildFilters();
+renderStudy();
+</script>
+</body>
+</html>

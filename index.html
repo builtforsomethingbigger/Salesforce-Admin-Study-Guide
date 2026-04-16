@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SF Admin Cert — Platform Guide</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.hero-bg {
+  position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse 60% 50% at 80% 20%, rgba(34,211,238,.06) 0%, transparent 70%),
+              radial-gradient(ellipse 40% 60% at 10% 80%, rgba(59,130,246,.04) 0%, transparent 60%);
+}
+.exam-weight-bar {
+  display: flex; flex-wrap: wrap; gap: .5rem; margin: 2rem 0;
+}
+.weight-pill {
+  display: flex; align-items: center; gap: .5rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: .4rem .85rem;
+  font-size: .78rem;
+}
+.weight-pill .pct {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--orange); font-weight: 600;
+}
+.lesson-detail {
+  display: none; padding: 2rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px; margin-bottom: 2rem;
+}
+.lesson-detail.active { display: block; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: .4rem;
+  color: var(--cyan); font-size: .82rem; cursor: pointer;
+  background: none; border: none; font-family: 'DM Sans', sans-serif;
+  margin-bottom: 1.5rem; padding: 0;
+}
+.back-btn:hover { opacity: .7; }
+.key-num {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 1rem 1.25rem;
+  text-align: center;
+}
+.key-num .val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.4rem; font-weight: 500;
+  color: var(--cyan); display: block; margin-bottom: .25rem;
+}
+.key-num .lbl { font-size: .75rem; color: var(--text3); }
+.nums-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: .75rem; margin: 1rem 0;
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="brand" href="index.html">SF<span>Admin</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Platform Guide
+    </a></li>
+    <li><a href="scenarios.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Scenarios &amp; Guides
+    </a></li>
+    <li><a href="quiz.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Quiz
+      <span class="nav-badge">46Q</span>
+    </a></li>
+  </ul>
+</nav>
+
+<div style="position:relative; overflow:hidden;">
+  <div class="hero-bg"></div>
+  <div class="hero">
+    <div class="hero-eyebrow">// ADX201 · Salesforce Certified Administrator</div>
+    <h1>The Platform <em>Knowledge</em><br>Reference</h1>
+    <p>Everything you need to pass the SF Admin exam. 12 lessons, 65 exam questions, 105 minutes. Passing score: 68%.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-val">12</span><span class="stat-label">Lessons</span></div>
+      <div class="stat"><span class="stat-val">65</span><span class="stat-label">Exam Questions</span></div>
+      <div class="stat"><span class="stat-val">68%</span><span class="stat-label">Passing Score</span></div>
+      <div class="stat"><span class="stat-val">105</span><span class="stat-label">Minutes</span></div>
+    </div>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+      <a href="scenarios.html" class="btn btn-primary">Try Hands-On Exercises →</a>
+      <a href="quiz.html" class="btn btn-outline">Take the Quiz</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Exam weight bars -->
+  <div class="section">
+    <div class="section-label">Exam Topic Weights</div>
+    <div class="exam-weight-bar">
+      <div class="weight-pill"><span>Configuration &amp; Setup</span><span class="pct">15%</span></div>
+      <div class="weight-pill"><span>Object Manager &amp; App Builder</span><span class="pct">15%</span></div>
+      <div class="weight-pill"><span>Data &amp; Analytics</span><span class="pct">17%</span></div>
+      <div class="weight-pill"><span>Automation</span><span class="pct">15%</span></div>
+      <div class="weight-pill"><span>Sales &amp; Marketing</span><span class="pct">10%</span></div>
+      <div class="weight-pill"><span>Service &amp; Support</span><span class="pct">10%</span></div>
+      <div class="weight-pill"><span>Productivity &amp; Collaboration</span><span class="pct">10%</span></div>
+      <div class="weight-pill"><span>Agentforce AI</span><span class="pct">8%</span></div>
+    </div>
+
+    <!-- Lesson card grid -->
+    <div class="lessons-grid" id="lessonGrid">
+      <a class="lesson-card" onclick="showLesson(1);return false;" href="#">
+        <div class="lesson-num">LESSON 01</div>
+        <div class="lesson-title">Salesforce Fundamentals</div>
+        <span class="lesson-pct">Config 15%</span>
+        <div class="lesson-desc">Multi-tenancy, clouds, objects/fields/records, UI navigation, sandboxes</div>
+      </a>
+      <a class="lesson-card" onclick="showLesson(2);return false;" href="#">
+        <div class="lesson-num">LESSON 02</div>
+        <div class="lesson-title">All Users</div>
+        <span class="lesson-pct">Config 15%</span>
+        <div class="lesson-desc">Company Info, locale, fiscal year, currencies, user creation, login security</div>
+      </a>
+      <a class="lesson-card" onclick="showLesson(3);return false;" href="#">
+        <div class="lesson-num">LESSON 03</div>
+        <div class="lesson-title">Feature &amp; Object Access</div>
+        <span class="lesson-pct">Config 15%</span>
+        <div class="lesson-desc">Profiles, Permission Sets, Permission Set Groups, Field-Level Security</div>
+      </a>
+      <a class="lesson-card" onclick="showLesson(4);return false;" href="#">
+        <div class="lesson-num">LESSON 04</div>
+        <div class="lesson-title">Record Access</div>
+        <span class="lesson-pct">Config 15%</span>
+        <div class="lesson-desc">OWDs, Role Hierarchy, Sharing Rules, Queues, Manual Sharing, Restriction Rules</div>
+      </a>
+      <a class="lesson-card" onclick="showLesson(5);return false;" href="#">
+        <div class="lesson-num">LESSON 05</div>
+        <div class="lesson-title">Customize Standard Functionality</div>
+        <span class="lesson-pct">Object Mgr 15%</span>
+        <div class="lesson-desc">Standard fields, custom fields, all data types, formulas, roll-up summaries</div>
+      </a>
+      <a class="lesson-card" onclick="showLesson(6);return false;" href="#">
+        <div class="lesson-num">LESSON 06</div>
+        <div class="lesson-title">Customize the UI</div>
+        <span class="lesson-pct">Object Mgr 15%</span>
+        <div class="lesson-desc">App Manager, home pages, list views, page layouts, dynamic forms, record types</div>
+      </a>
+      <a class="lesson-card" onclick="showLesson(7);return false;" href="#">
+        <div class="lesson-num">LESSON 07</div>
+        <div class="lesson-title">Data Management</div>
+        <span class="lesson-pct">Data 17%</span>
+        <div class="lesson-desc">Import Wizard, Data Loader, data export, mass tools, duplicate management</div>
+      </a>
+      <a class="lesson-card" onclick="showLesson(8);return false;" href="#">
+        <div class="lesson-num">LESSON 08</div>
+        <div class="lesson-title">Declarative Automation</div>
+        <span class="lesson-pct">Automation 15%</span>
+        <div class="lesson-desc">Validation rules, assignment rules, auto-response, escalation, approval processes</div>
+      </a>
+      <a class="lesson-card" onclick="showLesson(9);return false;" href="#">
+        <div class="lesson-num">LESSON 09</div>
+        <div class="lesson-title">Flow</div>
+        <span class="lesson-pct">Automation 15%</span>
+        <div class="lesson-desc">Flow types, Flow Builder, before/after-save, order of execution, best practices</div>
+      </a>
+      <a class="lesson-card" onclick="showLesson(10);return false;" href="#">
+        <div class="lesson-num">LESSON 10</div>
+        <div class="lesson-title">Create New with Clicks</div>
+        <span class="lesson-pct">Object Mgr 15%</span>
+        <div class="lesson-desc">Custom objects, custom tabs, change sets, deployment tools, audit trail</div>
+      </a>
+      <a class="lesson-card" onclick="showLesson(11);return false;" href="#">
+        <div class="lesson-num">LESSON 11</div>
+        <div class="lesson-title">Analytics</div>
+        <span class="lesson-pct">Data 17%</span>
+        <div class="lesson-desc">4 report formats, filters, summary formulas, dashboards, running user</div>
+      </a>
+      <a class="lesson-card" onclick="showLesson(12);return false;" href="#">
+        <div class="lesson-num">LESSON 12</div>
+        <div class="lesson-title">Agentforce &amp; AI</div>
+        <span class="lesson-pct">AI 8%</span>
+        <div class="lesson-desc">Agentforce Builder, Atlas Reasoning Engine, Einstein Trust Layer, RAG, prompt templates</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Lesson detail panels (shown one at a time) -->
+  <div id="lessonDetail"></div>
+
+  <!-- Key Numbers -->
+  <div class="section">
+    <div class="section-label">Must-Know Numbers</div>
+    <div class="section-title">Key Limits for the Exam</div>
+    <div class="nums-grid">
+      <div class="key-num"><span class="val">500/day</span><span class="lbl">Web-to-Lead limit</span></div>
+      <div class="key-num"><span class="val">50,000</span><span class="lbl">Data Import Wizard max</span></div>
+      <div class="key-num"><span class="val">5,000,000</span><span class="lbl">Data Loader max records</span></div>
+      <div class="key-num"><span class="val">15 days</span><span class="lbl">Recycle Bin retention</span></div>
+      <div class="key-num"><span class="val">15 days</span><span class="lbl">Deleted field retention</span></div>
+      <div class="key-num"><span class="val">20</span><span class="lbl">Max report filters</span></div>
+      <div class="key-num"><span class="val">5 each</span><span class="lbl">Summary &amp; row-level formulas</span></div>
+      <div class="key-num"><span class="val">50</span><span class="lbl">Flow versions max</span></div>
+      <div class="key-num"><span class="val">5</span><span class="lbl">Joined report blocks</span></div>
+      <div class="key-num"><span class="val">4</span><span class="lbl">Matrix report groupings</span></div>
+      <div class="key-num"><span class="val">10</span><span class="lbl">List view filters</span></div>
+      <div class="key-num"><span class="val">1</span><span class="lbl">Active assignment rule per object</span></div>
+    </div>
+  </div>
+
+  <!-- Top 10 quick tips -->
+  <div class="section">
+    <div class="section-label">Exam Day</div>
+    <div class="section-title">Top 10 Things to Remember</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.75rem;margin-top:1rem;">
+      <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Profiles vs. Permission Sets</strong>Profiles = what users CAN do. Permission Sets ONLY add more — never remove.</div></div>
+      <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>OWDs are the floor</strong>Set to most restrictive. Sharing tools can only OPEN up from there.</div></div>
+      <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>FLS beats page layout</strong>A hidden field stays hidden even if it's on the page layout.</div></div>
+      <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Validation Rule = TRUE blocks save</strong>When the formula evaluates to TRUE, the record is rejected.</div></div>
+      <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Before-Save flow runs before validation</strong>After-Save flow runs after the record writes to the database.</div></div>
+      <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Record Types &amp; Business Processes</strong>Opportunity, Lead, Case need a Business Process. Account does NOT.</div></div>
+      <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Tabular reports can't power dashboards</strong>Except as a Lightning Table widget. Use Summary or Matrix instead.</div></div>
+      <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Change Sets can't delete metadata</strong>They also can't deploy to unrelated orgs — use Sandbox ↔ Production only.</div></div>
+      <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Custom Fiscal Year: one-way door</strong>Once enabled, you cannot switch back to standard fiscal year.</div></div>
+      <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Role Hierarchy ≠ Org Chart</strong>It controls record VISIBILITY upward, not management authority.</div></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+const LESSONS = {
+  1: {
+    title: "Salesforce Fundamentals",
+    pct: "Configuration & Setup — 15%",
+    sections: [
+      { title: "What Is Salesforce?", content: `
+        <p class="body">Salesforce is a cloud-based CRM platform built on shared multi-tenant infrastructure. Multiple companies share the same resources while their data remains completely isolated.</p>
+        <div class="tip tip-practice"><span class="tip-icon">💡</span><div><strong>Multi-Tenancy</strong>One platform, many customers. Salesforce handles upgrades automatically without disrupting any org's data or configuration.</div></div>
+        <h3 class="sub">Salesforce Clouds</h3>
+        <table class="data-table"><thead><tr><th>Cloud</th><th>What It Does</th></tr></thead><tbody>
+          <tr><td>Sales Cloud</td><td>Leads, opportunities, accounts, contacts, pipeline management</td></tr>
+          <tr><td>Service Cloud</td><td>Cases, knowledge base, customer support portals</td></tr>
+          <tr><td>Marketing Cloud</td><td>Email campaigns, journey building, lead generation</td></tr>
+          <tr><td>Experience Cloud</td><td>Partner portals, customer communities, employee portals</td></tr>
+        </tbody></table>
+      `},
+      { title: "Objects, Fields & Records", content: `
+        <p class="body"><strong>Object</strong> = the table (e.g., Account). <strong>Field</strong> = a column (e.g., Phone). <strong>Record</strong> = one row of data (one specific account).</p>
+        <h3 class="sub">Standard Objects</h3>
+        <table class="data-table"><thead><tr><th>Object</th><th>What It Represents</th></tr></thead><tbody>
+          <tr><td>Account</td><td>Companies and organizations</td></tr>
+          <tr><td>Contact</td><td>Individual people associated with an Account</td></tr>
+          <tr><td>Opportunity</td><td>A potential deal or sale in progress</td></tr>
+          <tr><td>Lead</td><td>Unqualified prospect, not yet tied to Account/Contact</td></tr>
+          <tr><td>Case</td><td>Customer support issue or inquiry</td></tr>
+          <tr><td>Campaign</td><td>Marketing initiative to generate leads</td></tr>
+        </tbody></table>
+      `},
+      { title: "Navigating Setup", content: `
+        <p class="body">Setup is the admin back-end. Use Quick Find to jump directly to any feature.</p>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Gear Icon (top right) <span class="cp-arrow">→</span> Setup</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Object Manager</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Object Manager <span class="cp-arrow">→</span> Schema Builder</div>
+      `},
+      { title: "Sandboxes", content: `
+        <p class="body">Always build and test in a Sandbox before touching Production.</p>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Environments <span class="cp-arrow">→</span> Sandboxes <span class="cp-arrow">→</span> New Sandbox</div>
+        <table class="data-table"><thead><tr><th>Type</th><th>Use Case</th></tr></thead><tbody>
+          <tr><td>Developer</td><td>Config and code testing. Limited storage.</td></tr>
+          <tr><td>Developer Pro</td><td>Larger storage than Developer.</td></tr>
+          <tr><td>Partial Copy</td><td>Sample of production data. Good for real-data testing.</td></tr>
+          <tr><td>Full</td><td>Complete copy of production. Final UAT before go-live.</td></tr>
+        </tbody></table>
+        <div class="tip tip-practice"><span class="tip-icon">✅</span><div><strong>Best Practice</strong>Never build untested changes directly in Production. Always test in Sandbox first.</div></div>
+      `}
+    ]
+  },
+  2: {
+    title: "The Big Picture — All Users",
+    pct: "Configuration & Setup — 15%",
+    sections: [
+      { title: "Company Information & Locales", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Company Settings <span class="cp-arrow">→</span> Company Information</div>
+        <p class="body">Stores company name, address, license counts, default locale/language/time zone, and storage. New users inherit locale settings from Company Information defaults.</p>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Exam Tip</strong>User locale settings are INITIALLY inherited from Company Information defaults, but can be overridden per user.</div></div>
+      `},
+      { title: "Fiscal Year & Currencies", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Company Settings <span class="cp-arrow">→</span> Fiscal Year</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Company Settings <span class="cp-arrow">→</span> Manage Currencies</div>
+        <div class="tip tip-warn"><span class="tip-icon">⚠️</span><div><strong>Warning</strong>Once you enable a Custom Fiscal Year, you CANNOT go back to standard fiscal year. This is irreversible.</div></div>
+        <p class="body"><strong>Advanced Currency Management</strong> locks the exchange rate on Opportunities based on the Close Date, preventing rate fluctuations from changing historical deal values.</p>
+      `},
+      { title: "Creating & Managing Users", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Users <span class="cp-arrow">→</span> Users <span class="cp-arrow">→</span> New User</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Users <span class="cp-arrow">→</span> Users <span class="cp-arrow">→</span> Click User <span class="cp-arrow">→</span> Edit <span class="cp-arrow">→</span> Uncheck Active</div>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Exam Tip</strong>Users can be DEACTIVATED but never permanently deleted. Their data and records remain in the system.</div></div>
+      `},
+      { title: "Login Security", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Security <span class="cp-arrow">→</span> Network Access <span class="cp-arrow">→</span> New Trusted IP Range</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Security <span class="cp-arrow">→</span> Session Settings</div>
+        <p class="body">Users logging in from trusted IP ranges skip verification codes. Users outside those ranges must verify via email or phone.</p>
+      `}
+    ]
+  },
+  3: {
+    title: "Feature & Object Access",
+    pct: "Configuration & Setup — 15%",
+    sections: [
+      { title: "CRED Object Permissions", content: `
+        <p class="body">Object permissions control what users can do with records of a given object type.</p>
+        <table class="data-table"><thead><tr><th>Permission</th><th>Effect</th></tr></thead><tbody>
+          <tr><td>Create (C)</td><td>Can create new records</td></tr>
+          <tr><td>Read (R)</td><td>Can view records</td></tr>
+          <tr><td>Edit (E)</td><td>Can modify records</td></tr>
+          <tr><td>Delete (D)</td><td>Can delete records</td></tr>
+          <tr><td>View All</td><td>See every record regardless of ownership</td></tr>
+          <tr><td>Modify All</td><td>See and edit every record regardless of ownership</td></tr>
+        </tbody></table>
+      `},
+      { title: "Profiles", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Users <span class="cp-arrow">→</span> Profiles</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Users <span class="cp-arrow">→</span> Profiles <span class="cp-arrow">→</span> Select Profile <span class="cp-arrow">→</span> Clone</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Users <span class="cp-arrow">→</span> Profiles <span class="cp-arrow">→</span> Select Profile <span class="cp-arrow">→</span> Login Hours <span class="cp-arrow">→</span> Edit</div>
+        <div class="tip tip-practice"><span class="tip-icon">✅</span><div><strong>Best Practice</strong>Always clone profiles — never use standard profiles directly for end users. Start from "Minimum Access - Salesforce".</div></div>
+      `},
+      { title: "Permission Sets & Groups", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Users <span class="cp-arrow">→</span> Permission Sets <span class="cp-arrow">→</span> New</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Users <span class="cp-arrow">→</span> Permission Set Groups <span class="cp-arrow">→</span> New</div>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Exam Tip</strong>Permission Sets are ADDITIVE only — they can never remove access. Muting Permission Sets are the ONLY way to remove a permission within a Permission Set Group.</div></div>
+        <p class="body"><strong>Formula:</strong> Total Access = Profile + Permission Set 1 + Permission Set 2 + ...</p>
+      `},
+      { title: "Field-Level Security (FLS)", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Object Manager <span class="cp-arrow">→</span> Object <span class="cp-arrow">→</span> Fields & Relationships <span class="cp-arrow">→</span> Field <span class="cp-arrow">→</span> Set Field-Level Security</div>
+        <table class="data-table"><thead><tr><th>FLS Setting</th><th>Effect</th></tr></thead><tbody>
+          <tr><td>Visible + Editable</td><td>User can see and change the field</td></tr>
+          <tr><td>Visible + Read-Only</td><td>User can see but not change</td></tr>
+          <tr><td>Hidden</td><td>Field is invisible — page layout, reports, API — everywhere</td></tr>
+        </tbody></table>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Exam Tip</strong>FLS ALWAYS wins over page layout. Hidden = hidden, period.</div></div>
+      `}
+    ]
+  },
+  4: {
+    title: "Salesforce Record Access",
+    pct: "Configuration & Setup — 15%",
+    sections: [
+      { title: "The Decision Flow", content: `
+        <p class="body">Salesforce evaluates record access through this 8-layer flow, top-down:</p>
+        <ul class="body-list">
+          <li><strong>System Admin?</strong> Full access to everything.</li>
+          <li><strong>Record owner or queue member?</strong> Full access to owned records.</li>
+          <li><strong>Org-Wide Defaults</strong> — baseline floor for everyone else.</li>
+          <li><strong>Role Hierarchy</strong> — opens access upward to managers.</li>
+          <li><strong>Sharing Rules</strong> — grants horizontal access to specific groups.</li>
+          <li><strong>Teams &amp; Manual Sharing</strong> — one-off targeted access.</li>
+          <li><strong>Restriction Rules</strong> — can lock access below OWDs.</li>
+        </ul>
+      `},
+      { title: "Organization-Wide Defaults (OWDs)", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Security <span class="cp-arrow">→</span> Sharing Settings <span class="cp-arrow">→</span> Edit (OWDs section)</div>
+        <table class="data-table"><thead><tr><th>OWD Setting</th><th>Effect on Non-Owned Records</th></tr></thead><tbody>
+          <tr><td>Private</td><td>Can only see/edit records they own</td></tr>
+          <tr><td>Public Read-Only</td><td>Everyone can view; only owners can edit</td></tr>
+          <tr><td>Public Read/Write</td><td>Everyone can view and edit</td></tr>
+          <tr><td>Public Read/Write/Transfer</td><td>Can also change ownership (Leads &amp; Cases only)</td></tr>
+        </tbody></table>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Exam Tip</strong>Set OWDs to the MOST RESTRICTIVE level any user should experience, then open up with other tools.</div></div>
+      `},
+      { title: "Role Hierarchy, Sharing Rules & Queues", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Users <span class="cp-arrow">→</span> Roles <span class="cp-arrow">→</span> Set Up Roles</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Security <span class="cp-arrow">→</span> Sharing Settings <span class="cp-arrow">→</span> New (under object section)</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Users <span class="cp-arrow">→</span> Queues <span class="cp-arrow">→</span> New</div>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Exam Tip</strong>Sharing Rules can only OPEN access, never restrict it. You cannot share with a Profile — only with Roles, Public Groups, or Users.</div></div>
+      `}
+    ]
+  },
+  5: {
+    title: "Customize Standard Functionality",
+    pct: "Object Manager & App Builder — 15%",
+    sections: [
+      { title: "Customizing Standard Fields", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> User Interface <span class="cp-arrow">→</span> Rename Tabs and Labels</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Object Manager <span class="cp-arrow">→</span> Object <span class="cp-arrow">→</span> Fields & Relationships <span class="cp-arrow">→</span> Field <span class="cp-arrow">→</span> Edit (Help Text)</div>
+        <p class="body">Standard fields cannot be deleted but their labels, help text, and picklist values can be customized.</p>
+      `},
+      { title: "Custom Field Data Types", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Object Manager <span class="cp-arrow">→</span> Object <span class="cp-arrow">→</span> Fields & Relationships <span class="cp-arrow">→</span> New</div>
+        <table class="data-table"><thead><tr><th>Type</th><th>Key Facts</th></tr></thead><tbody>
+          <tr><td>Lookup</td><td>Flexible relationship; child can exist without parent</td></tr>
+          <tr><td>Master-Detail</td><td>Tight relationship; child requires parent; enables Roll-Up Summary</td></tr>
+          <tr><td>Formula</td><td>Calculated, read-only; can reference parent fields (cross-object)</td></tr>
+          <tr><td>Roll-Up Summary</td><td>Master objects only; COUNT/SUM/MIN/MAX across detail records</td></tr>
+          <tr><td>Checkbox</td><td>True/False; CANNOT be marked required</td></tr>
+          <tr><td>Text Area (Long)</td><td>Up to 131,072 chars; cannot be used in formulas or filters</td></tr>
+        </tbody></table>
+        <div class="tip tip-warn"><span class="tip-icon">⚠️</span><div><strong>Data Loss</strong>Deleted fields are stored up to 15 days, then permanently deleted. Changing a field type almost always causes data loss.</div></div>
+      `}
+    ]
+  },
+  6: {
+    title: "Customize the UI",
+    pct: "Object Manager & App Builder — 15%",
+    sections: [
+      { title: "App Manager & Home Pages", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Apps <span class="cp-arrow">→</span> App Manager</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> User Interface <span class="cp-arrow">→</span> Lightning App Builder</div>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Remember</strong>You MUST click Activate after building a Home page for it to go live. You can set it as org default or assign per app/profile.</div></div>
+      `},
+      { title: "Page Layouts vs. Lightning App Builder", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Object Manager <span class="cp-arrow">→</span> Object <span class="cp-arrow">→</span> Page Layouts <span class="cp-arrow">→</span> Layout Name</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Open Record <span class="cp-arrow">→</span> Gear Icon <span class="cp-arrow">→</span> Edit Page</div>
+        <table class="data-table"><thead><tr><th>Tool</th><th>Controls</th></tr></thead><tbody>
+          <tr><td>Page Layout Editor</td><td>Fields, sections, related lists, buttons, quick actions</td></tr>
+          <tr><td>Lightning App Builder</td><td>Higher-level components: Chatter, Path, custom components</td></tr>
+        </tbody></table>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Exam Tip</strong>Required on page layout = soft (UI only). Required at field level = hard (applies everywhere including API).</div></div>
+      `},
+      { title: "Record Types & Business Processes", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Object Manager <span class="cp-arrow">→</span> Object <span class="cp-arrow">→</span> Record Types <span class="cp-arrow">→</span> New</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> User Interface <span class="cp-arrow">→</span> Path Settings <span class="cp-arrow">→</span> New Path</div>
+        <table class="data-table"><thead><tr><th>Object</th><th>Business Process Required?</th></tr></thead><tbody>
+          <tr><td>Opportunity</td><td>Yes — Sales Process</td></tr>
+          <tr><td>Lead</td><td>Yes — Lead Process</td></tr>
+          <tr><td>Case</td><td>Yes — Support Process</td></tr>
+          <tr><td>Account</td><td>No — just a page layout</td></tr>
+        </tbody></table>
+      `}
+    ]
+  },
+  7: {
+    title: "Data Management",
+    pct: "Data & Analytics Management — 17%",
+    sections: [
+      { title: "Import Tools Comparison", content: `
+        <table class="data-table"><thead><tr><th>Tool</th><th>Max Records</th><th>Best For</th></tr></thead><tbody>
+          <tr><td>Data Import Wizard</td><td>50,000</td><td>Point-and-click imports; Accounts, Contacts, Leads, Custom Objects</td></tr>
+          <tr><td>Data Loader</td><td>5,000,000</td><td>Large volumes; insert/update/upsert/delete/hard delete/export</td></tr>
+          <tr><td>Dataloader.io</td><td>Varies by plan</td><td>Cloud-based; schedulable; no installation required</td></tr>
+        </tbody></table>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Data <span class="cp-arrow">→</span> Data Import Wizard <span class="cp-arrow">→</span> Launch Wizard</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Data <span class="cp-arrow">→</span> Data Export <span class="cp-arrow">→</span> Export Now</div>
+      `},
+      { title: "Data Loader Operations", content: `
+        <table class="data-table"><thead><tr><th>Operation</th><th>Description</th></tr></thead><tbody>
+          <tr><td>Insert</td><td>Create new records</td></tr>
+          <tr><td>Update</td><td>Modify existing records (requires IDs)</td></tr>
+          <tr><td>Upsert</td><td>Insert OR update in one operation using External ID</td></tr>
+          <tr><td>Delete</td><td>Soft-delete to recycle bin (15-day retention)</td></tr>
+          <tr><td>Hard Delete</td><td>Permanently delete, bypassing recycle bin</td></tr>
+          <tr><td>Export All</td><td>Includes recycle bin records</td></tr>
+        </tbody></table>
+      `},
+      { title: "Mass Tools & Recycle Bin", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Data <span class="cp-arrow">→</span> Mass Delete Records</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Data <span class="cp-arrow">→</span> Mass Transfer Records</div>
+        <p class="body">Deleted records are stored in the Recycle Bin for up to <strong>15 days</strong>, after which they are permanently deleted. Records can be restored or permanently deleted from there.</p>
+      `}
+    ]
+  },
+  8: {
+    title: "Declarative Automation",
+    pct: "Automation — 15%",
+    sections: [
+      { title: "Automation Tools Overview", content: `
+        <table class="data-table"><thead><tr><th>Tool</th><th>Status</th><th>Use When</th></tr></thead><tbody>
+          <tr><td>Flow</td><td><span class="tag tag-green">Current</span></td><td>All new automation. Replaces everything below.</td></tr>
+          <tr><td>Validation Rules</td><td><span class="tag tag-green">Current</span></td><td>Prevent bad data from saving.</td></tr>
+          <tr><td>Approval Processes</td><td><span class="tag tag-green">Current</span></td><td>Multi-step human approvals.</td></tr>
+          <tr><td>Assignment Rules</td><td><span class="tag tag-green">Current</span></td><td>Auto-assign Leads or Cases.</td></tr>
+          <tr><td>Workflow Rules</td><td><span class="tag tag-orange">Legacy</span></td><td>Being retired — migrate to Flow.</td></tr>
+          <tr><td>Process Builder</td><td><span class="tag tag-orange">Legacy</span></td><td>Being retired — migrate to Flow.</td></tr>
+        </tbody></table>
+      `},
+      { title: "Validation Rules", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Object Manager <span class="cp-arrow">→</span> Object <span class="cp-arrow">→</span> Validation Rules <span class="cp-arrow">→</span> New</div>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Exam Tip</strong>When the formula returns TRUE, the save is BLOCKED. When it returns FALSE, the save is allowed.</div></div>
+        <p class="body">System validation (data types, required fields) runs FIRST. Custom validation rules run SECOND in the order of execution.</p>
+      `},
+      { title: "Assignment, Auto-Response & Escalation", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Feature Settings <span class="cp-arrow">→</span> Marketing <span class="cp-arrow">→</span> Lead Assignment Rules</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Feature Settings <span class="cp-arrow">→</span> Service <span class="cp-arrow">→</span> Case Assignment Rules</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Feature Settings <span class="cp-arrow">→</span> Service <span class="cp-arrow">→</span> Escalation Rules</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Feature Settings <span class="cp-arrow">→</span> Marketing <span class="cp-arrow">→</span> Web-to-Lead</div>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Limit</strong>Only ONE assignment rule can be active at a time per object. Web-to-Lead max: 500 submissions per 24 hours.</div></div>
+      `}
+    ]
+  },
+  9: {
+    title: "Flow — The Future of Automation",
+    pct: "Automation — 15%",
+    sections: [
+      { title: "Flow Types", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Process Automation <span class="cp-arrow">→</span> Flows <span class="cp-arrow">→</span> New Flow</div>
+        <table class="data-table"><thead><tr><th>Type</th><th>When It Runs</th></tr></thead><tbody>
+          <tr><td>Record-Triggered</td><td>When a record is created, updated, or deleted</td></tr>
+          <tr><td>Screen Flow</td><td>Presents an interactive UI to users</td></tr>
+          <tr><td>Schedule-Triggered</td><td>Runs on a set schedule for a batch of records</td></tr>
+          <tr><td>Platform Event-Triggered</td><td>When a Platform Event message is received</td></tr>
+          <tr><td>Autolaunched</td><td>No UI; called by other processes or Apex</td></tr>
+        </tbody></table>
+      `},
+      { title: "Before-Save vs. After-Save", content: `
+        <table class="data-table"><thead><tr><th>Trigger Timing</th><th>Runs</th><th>Can Do</th></tr></thead><tbody>
+          <tr><td>Before-Save</td><td>Before record writes to DB</td><td>Only update fields on the triggering record. Fastest.</td></tr>
+          <tr><td>After-Save</td><td>After record writes to DB</td><td>Update related records, create records, send emails.</td></tr>
+        </tbody></table>
+        <div class="tip tip-practice"><span class="tip-icon">✅</span><div><strong>Best Practice</strong>Use Before-Save for field updates on the triggering record only. Use After-Save for everything else.</div></div>
+      `},
+      { title: "Order of Execution", content: `
+        <ul class="body-list">
+          <li><strong>1.</strong> System Validation (data types, required fields)</li>
+          <li><strong>2.</strong> Before-Save Flow</li>
+          <li><strong>3.</strong> Custom Validation Rules</li>
+          <li><strong>4.</strong> Record Saves to Database</li>
+          <li><strong>5.</strong> Assignment Rules → Auto-Response → Workflow</li>
+          <li><strong>6.</strong> Escalation Rules</li>
+          <li><strong>7.</strong> After-Save Flows</li>
+          <li><strong>8.</strong> Commits to Database</li>
+        </ul>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Exam Tip</strong>Before-Save runs BEFORE validation rules. After-Save runs AFTER the record saves and after workflow rules.</div></div>
+      `}
+    ]
+  },
+  10: {
+    title: "Create New with Clicks",
+    pct: "Object Manager & App Builder — 15%",
+    sections: [
+      { title: "Custom Objects & Tabs", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Object Manager <span class="cp-arrow">→</span> Create <span class="cp-arrow">→</span> Custom Object</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> User Interface <span class="cp-arrow">→</span> Tabs <span class="cp-arrow">→</span> New (Custom Object Tabs)</div>
+        <div class="tip tip-practice"><span class="tip-icon">✅</span><div><strong>After Creating a Custom Object</strong>Also add object permissions to profiles, create/assign page layouts, add object to apps, and set up OWDs.</div></div>
+      `},
+      { title: "Change Sets: Sandbox to Production", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Production: Setup <span class="cp-arrow">→</span> Environments <span class="cp-arrow">→</span> Deploy <span class="cp-arrow">→</span> Deployment Settings <span class="cp-arrow">→</span> Allow Inbound Changes</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Sandbox: Setup <span class="cp-arrow">→</span> Environments <span class="cp-arrow">→</span> Change Sets <span class="cp-arrow">→</span> Outbound Change Sets <span class="cp-arrow">→</span> New</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Production: Setup <span class="cp-arrow">→</span> Environments <span class="cp-arrow">→</span> Change Sets <span class="cp-arrow">→</span> Inbound Change Sets <span class="cp-arrow">→</span> Validate → Deploy</div>
+        <table class="data-table"><thead><tr><th>Change Sets CANNOT</th><th>Details</th></tr></thead><tbody>
+          <tr><td>Delete metadata</td><td>Change Sets only add/overwrite — never delete</td></tr>
+          <tr><td>Modify once uploaded</td><td>Components lock after upload; create a new Change Set to update</td></tr>
+          <tr><td>Work with unrelated orgs</td><td>Only Production ↔ Sandbox (related orgs)</td></tr>
+        </tbody></table>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Security <span class="cp-arrow">→</span> View Setup Audit Trail</div>
+      `}
+    ]
+  },
+  11: {
+    title: "Analytics — Reports & Dashboards",
+    pct: "Data & Analytics Management — 17%",
+    sections: [
+      { title: "The 4 Report Formats", content: `
+        <table class="data-table"><thead><tr><th>Format</th><th>Groupings</th><th>Dashboard?</th><th>Use For</th></tr></thead><tbody>
+          <tr><td>Tabular</td><td>None</td><td>❌ (except Table widget)</td><td>Simple lists</td></tr>
+          <tr><td>Summary</td><td>Up to 3 row levels</td><td>✅</td><td>Subtotals by group</td></tr>
+          <tr><td>Matrix</td><td>2 row + 2 column</td><td>✅</td><td>Side-by-side comparisons</td></tr>
+          <tr><td>Joined</td><td>Up to 5 blocks</td><td>✅ (needs chart)</td><td>Multiple data types in one report</td></tr>
+        </tbody></table>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> App Launcher <span class="cp-arrow">→</span> Reports <span class="cp-arrow">→</span> New Report <span class="cp-arrow">→</span> Select Report Type</div>
+      `},
+      { title: "Dashboards & Running User", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> App Launcher <span class="cp-arrow">→</span> Dashboards <span class="cp-arrow">→</span> New Dashboard</div>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Dashboard <span class="cp-arrow">→</span> Edit <span class="cp-arrow">→</span> View dashboard as... <span class="cp-arrow">→</span> Select Running User</div>
+        <div class="tip tip-exam"><span class="tip-icon">⚡</span><div><strong>Exam Tip</strong>The Running User determines what DATA all viewers see on the dashboard. When a user drills down into the source report, they see only what THEY have access to.</div></div>
+      `}
+    ]
+  },
+  12: {
+    title: "Agentforce & AI",
+    pct: "Agentforce AI — 8%",
+    sections: [
+      { title: "Agentforce Overview", content: `
+        <p class="body">Agentforce deploys autonomous and assistive AI agents that take action with minimal human involvement, powered by the Atlas Reasoning Engine.</p>
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Agentforce <span class="cp-arrow">→</span> Agents <span class="cp-arrow">→</span> New Agent</div>
+        <p class="body"><strong>Agentic Loop:</strong> Trigger → Reason (Atlas) → Act (Flows/APIs) → Outcome</p>
+        <table class="data-table"><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody>
+          <tr><td>Agentforce Builder</td><td>No-code tool to create and customize agents</td></tr>
+          <tr><td>Atlas Reasoning Engine</td><td>AI "brain" that plans, evaluates, and refines agent actions</td></tr>
+          <tr><td>Topics</td><td>Categories of tasks an agent handles</td></tr>
+          <tr><td>Actions</td><td>Specific tasks (via Flows, Apex, prompts, APIs)</td></tr>
+          <tr><td>Einstein Trust Layer</td><td>Data masking, toxicity detection, zero data retention, audit trail</td></tr>
+          <tr><td>RAG</td><td>Retrieval Augmented Generation — grounds responses in CRM data</td></tr>
+        </tbody></table>
+      `},
+      { title: "Prompt Templates", content: `
+        <div class="click-path"><span class="cp-label">⚙ PATH</span> Setup <span class="cp-arrow">→</span> Process Automation <span class="cp-arrow">→</span> Prompt Builder <span class="cp-arrow">→</span> New Prompt Template</div>
+        <table class="data-table"><thead><tr><th>Template Type</th><th>Use Case</th></tr></thead><tbody>
+          <tr><td>Sales Email</td><td>Draft personalized emails grounded in CRM data</td></tr>
+          <tr><td>Field Generation</td><td>Auto-generate summaries or field values</td></tr>
+          <tr><td>Flex</td><td>Callable as an invocable action in any business process</td></tr>
+          <tr><td>Record Summary</td><td>Summarize records based on fields, activities, related records</td></tr>
+        </tbody></table>
+      `}
+    ]
+  }
+};
+
+function showLesson(num) {
+  document.getElementById('lessonGrid').style.display = 'none';
+  const lesson = LESSONS[num];
+  const detail = document.getElementById('lessonDetail');
+  detail.innerHTML = `
+    <button class="back-btn" onclick="hideLesson()">← Back to all lessons</button>
+    <div class="content-panel">
+      <div class="panel-header">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--cyan);letter-spacing:.1em;margin-bottom:.25rem;">LESSON ${String(num).padStart(2,'0')}</div>
+          <h2>${lesson.title}</h2>
+          <div style="font-size:.8rem;color:var(--text3);margin-top:.2rem;">${lesson.pct}</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        ${lesson.sections.map((sec, i) => `
+          <div class="accordion">
+            <button class="acc-trigger" onclick="toggleAcc(this)">
+              ${sec.title}
+              <span class="acc-icon">▼</span>
+            </button>
+            <div class="acc-body ${i === 0 ? 'open' : ''}">${sec.content}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:.75rem;">
+      ${num > 1 ? `<button class="btn btn-outline" onclick="showLesson(${num-1})">← Lesson ${num-1}</button>` : ''}
+      ${num < 12 ? `<button class="btn btn-primary" onclick="showLesson(${num+1})">Lesson ${num+1} →</button>` : ''}
+      <a href="scenarios.html?lesson=${num}" class="btn btn-outline">Exercises for Lesson ${num} →</a>
+    </div>
+  `;
+  detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (i===0) toggleAcc(detail.querySelector('.acc-trigger'));
+}
+
+function hideLesson() {
+  document.getElementById('lessonGrid').style.display = '';
+  document.getElementById('lessonDetail').innerHTML = '';
+  document.getElementById('lessonGrid').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function toggleAcc(btn) {
+  const body = btn.nextElementSibling;
+  const isOpen = btn.classList.contains('open');
+  btn.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+}
+
+// Animate progress bars on load
+window.addEventListener('load', () => {
+  document.querySelectorAll('.progress-fill').forEach(el => {
+    el.style.width = el.dataset.width || '0%';
+  });
+});
+</script>
+</body>
+</html>
